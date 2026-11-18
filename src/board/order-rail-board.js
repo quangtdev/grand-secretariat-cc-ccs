@@ -63,6 +63,10 @@ export function createOrderRailBoard({ world, handlers }) {
   let layoutSignature = '';
   let calm = false;
   let firstLayout = true;
+  let selectedId = null; // the docket whose terminal is open: the board keeps it in view
+
+  /** Scrolls the board just enough to show `docket`. */
+  const reveal = (docket) => docket?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: still() ? 'auto' : 'smooth' });
 
   board.addEventListener('click', (event) => {
     const docket = event.target.closest('.docket[data-id]');
@@ -119,6 +123,10 @@ export function createOrderRailBoard({ world, handlers }) {
       const from = before.get(id);
       if (from) glide(docket, from, stationBefore.get(id) !== docket.closest('.station').dataset.station, calm, board);
     }
+    // The open docket is followed to its new station: a newly fired ticket starts on the line and
+    // moves to Standing by moments later, often below the fold of a stacked board.
+    const followed = selectedId && dockets.get(selectedId);
+    if (followed && stationBefore.get(selectedId) && stationBefore.get(selectedId) !== followed.closest('.station').dataset.station) reveal(followed);
     if (!firstLayout) fresh.forEach(print); // the board's first fill appears at once, not as a printing run
     firstLayout = false;
     updateHeads(order);
@@ -170,16 +178,15 @@ export function createOrderRailBoard({ world, handlers }) {
       }
       updateHeads();
     },
-    highlight(ids, selectedId) {
+    highlight(ids, selected) {
+      selectedId = selected;
       for (const [id, docket] of dockets) {
         docket.classList.toggle('is-hovered', ids.includes(id) && id !== selectedId);
-        if (id === selectedId) docket.setAttribute('aria-current', 'true'); else docket.removeAttribute('aria-current');
+        if (id === selected) docket.setAttribute('aria-current', 'true'); else docket.removeAttribute('aria-current');
       }
     },
     hovered() {},
-    focus(id) {
-      dockets.get(id)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: still() ? 'auto' : 'smooth' });
-    },
+    focus(id) { reveal(dockets.get(id)); },
     release() {},
     setPowerSaver(on) {
       calm = on;
