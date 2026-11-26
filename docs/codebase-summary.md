@@ -196,7 +196,7 @@ The sounds and music are the Huế court's own. A new world reuses them (see [co
 | `court-annals-panel.js` | `CourtAnnalsPanel`: dock view of one day of the annals, grouped by scribe (dismissed ones included); day arrows; each day is fetched when shown, reopen the panel to refresh | 81 |
 | `court-annals-text.js` | Pure. `annalsCounts()` ("3 orders · 12 files · 2 commits · waited 1h 05m · 1.4M tokens"), `formatWaited()`, `clockTime()`, `dayLabel()` ("Today · Sat 14 Nov") | 40 |
 | `ink-level-text.js` | Pure. `inkText()` ("~62% ink", the low wording from 85%, never a colour), `inkDetail()` (the tooltip) and `formatTokens()` (950, 12k, 1.4M) | 30 |
-| `summon-panel.js` | `SummonPanel`: the summon form (repository, profile, session mode, ticket, first order); remembers the last repo and profile in `localStorage` | 141 |
+| `summon-panel.js` | `SummonPanel`: the summon form (repository, profile, session mode, permissions, ticket, first order); remembers the last repo, profile and permissions choice in `localStorage` | 141 |
 | `app-maintenance-controls.js` | Rail-foot "App" disclosure: Pull & update, Update and Restart; shown only under the systemd service; polls `GET /api/app` | 122 |
 | `folder-browser.js` | `mountFolderBrowser()`: the **Browse** panel of the summon form; walk folders or type a path, then use it as the working folder | 57 |
 

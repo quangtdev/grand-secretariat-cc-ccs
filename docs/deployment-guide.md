@@ -109,7 +109,7 @@ All values are read in `server/config.js`. None is required.
 | `GRAND_SECRETARIAT_ROOT` | `~/workspaces` if it exists, else `~` | Folder scanned for git repositories, up to 4 levels deep |
 | `GRAND_SECRETARIAT_FOLDERS` | (none) | Comma-separated plain folders (relative to the root, or absolute) also offered as working folders |
 | `GRAND_SECRETARIAT_PROFILES` | accounts in `~/.ccs/config.yaml` with ccs, none with `claude` | Comma-separated profiles offered in the summon form; the chosen one is passed as the launcher's first argument. The first is the default. Empty: the form has no Profile field |
-| `GRAND_SECRETARIAT_FLAGS` | `--dangerously-skip-permissions` | Space-separated flags added to every agent. Set to an empty string to add none |
+| `GRAND_SECRETARIAT_FLAGS` | (none) | Space-separated extra flags added to every agent. `--dangerously-skip-permissions` is ignored here: it is chosen per agent with **Permissions** in the summon form (**Bypass** by default) |
 | `GRAND_SECRETARIAT_LAUNCHER` | `ccs` if on `PATH`, else `claude` | Binary that starts an agent (`GRAND_SECRETARIAT_CCS_BIN` is the older name, still read) |
 | `GRAND_SECRETARIAT_STATE_DIR` | `~/.local/state/grand-secretariat` | Where the state file, token, annals and hooks file are kept |
 | `GRAND_SECRETARIAT_CONTEXT_LIMIT` | `0` (automatic) | Context window size used for the ink level (`~62% ink`). `0` means 200 000 tokens, switching to 1 000 000 once a transcript shows more than 200 000. A number sets the size for every scribe |

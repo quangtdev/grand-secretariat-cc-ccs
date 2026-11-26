@@ -82,7 +82,9 @@ async function summon(store, body) {
   const ticket = cleanTicket(body.ticket) || repo.name;
   const prompt = String(body.prompt || '').trim().slice(0, 8000);
   const mode = ['continue', 'resume'].includes(body.mode) ? body.mode : 'new';
-  return { id: store.create({ repo: repo.path, profile, ticket, prompt, mode }) };
+  // Permissions are skipped unless the form asks for prompts ("ask").
+  const bypassPermissions = body.permissions !== 'ask';
+  return { id: store.create({ repo: repo.path, profile, ticket, prompt, mode, bypassPermissions }) };
 }
 
 /** Returns a request handler; it answers true when it handled the request. */

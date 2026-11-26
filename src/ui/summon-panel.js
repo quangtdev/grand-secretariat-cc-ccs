@@ -76,6 +76,13 @@ export class SummonPanel {
         </div>
         <span class="field-hint" id="mode-hint"></span>
       </fieldset>
+      <fieldset class="field"><legend class="field-label">Permissions</legend>
+        <div class="segments">
+          <label class="segment"><input type="radio" name="permissions" value="bypass"${last.permissions === 'ask' ? '' : ' checked'}><span>Bypass</span></label>
+          <label class="segment"><input type="radio" name="permissions" value="ask"${last.permissions === 'ask' ? ' checked' : ''}><span>Ask first</span></label>
+        </div>
+        <span class="field-hint" id="permissions-hint"></span>
+      </fieldset>
       <label class="field"><span class="field-label">Ticket</span>
         <input name="ticket" type="text" maxlength="60" autocomplete="off" placeholder="GS-736 fix report export">
         <span class="field-hint">${escapeHtml(words.ticketHint)}</span>
@@ -92,7 +99,12 @@ export class SummonPanel {
       continue: 'Carries on the most recent conversation in this repository, like claude --continue.',
       resume: 'Opens Claude\'s list of past conversations in the terminal so you can choose, like claude --resume.',
     };
+    const permissionHints = {
+      bypass: 'Works without stopping to ask, like claude --dangerously-skip-permissions.',
+      ask: 'Asks you before it edits files or runs commands, like plain claude.',
+    };
     const syncMode = () => {
+      form.querySelector('#permissions-hint').textContent = permissionHints[form.elements.permissions.value];
       const mode = form.elements.mode.value;
       form.querySelector('#mode-hint').textContent = hints[mode];
       form.querySelector('#prompt-field').hidden = mode === 'resume';
@@ -127,7 +139,7 @@ export class SummonPanel {
       error.hidden = true;
       try {
         const { id } = await summonAgent(order);
-        localStorage.setItem(LAST_CHOICE_KEY, JSON.stringify({ repo: order.repo, profile: order.profile }));
+        localStorage.setItem(LAST_CHOICE_KEY, JSON.stringify({ repo: order.repo, profile: order.profile, permissions: order.permissions }));
         this.onSummoned(id);
       } catch (err) {
         error.textContent = words.summonFailed(err.message);
