@@ -7,7 +7,7 @@ import { STATE_DIR } from './config.js';
 const HISTORY_FILE = path.join(STATE_DIR, 'history.json');
 const MAX_ENTRIES = 50;
 // What is needed to reopen a scribe exactly as it was (same fields as sessions.json) plus when it left.
-const KEPT_FIELDS = ['id', 'ticket', 'repo', 'profile', 'mode', 'createdAt', 'hasConversation', 'claudeSessionId', 'leftAt'];
+const KEPT_FIELDS = ['id', 'ticket', 'repo', 'profile', 'mode', 'bypassPermissions', 'createdAt', 'hasConversation', 'claudeSessionId', 'leftAt'];
 
 const isEntry = (e) => e && ['id', 'ticket', 'repo'].every((k) => typeof e[k] === 'string' && e[k]) && typeof e.profile === 'string';
 /** The Claude conversation an entry reopens; two entries for the same one are the same scribe. */

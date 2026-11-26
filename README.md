@@ -68,7 +68,7 @@ In the 3D worlds, left drag pans, right drag or the wheel zooms, and middle drag
 
 ## How it works
 
-Each agent runs as `claude --dangerously-skip-permissions --settings <hooks file> --session-id <id>` in the chosen repository, inside a PTY owned by a small Node server. Claude Code's hooks post every lifecycle event back to the server, which turns it into a status the court acts out:
+Each agent runs as `claude --dangerously-skip-permissions --settings <hooks file> --session-id <id>` in the chosen repository (pick **Ask first** under Permissions in the summon form to leave that flag out for one agent), inside a PTY owned by a small Node server. Claude Code's hooks post every lifecycle event back to the server, which turns it into a status the court acts out:
 
 | Claude Code event | Status | In the court |
 |---|---|---|
@@ -81,7 +81,7 @@ The browser draws the court with three.js and connects to each terminal over a W
 
 ## Security
 
-Agents run with permissions skipped, so the server is locked down to you:
+Agents run with permissions skipped by default, so the server is locked down to you:
 
 - it listens on `127.0.0.1` only and rejects any `Host` or `Origin` that is not its own;
 - every API call and terminal needs an access token kept in the state folder (mode 0600);

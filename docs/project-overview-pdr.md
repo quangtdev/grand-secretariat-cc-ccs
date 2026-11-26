@@ -76,7 +76,7 @@ Status is what the code does at HEAD. "Verified" means read in source. No runtim
 
 - The launcher (`claude`, or `ccs` when installed) must exist and accept `[<PROFILE>] --settings <file> --session-id|--continue|--resume --name <ticket> [order]`. Profiles exist only with ccs (read from `~/.ccs/config.yaml`, or set by `GRAND_SECRETARIAT_PROFILES`).
 - Claude Code must honour the `--settings` hooks file. Its hook payload field names (`hook_event_name`, `tool_name`, `session_id`, `source`, `notification_type`, `transcript_path`) are read directly. The ink level also reads `message.usage` from each line of the transcript JSONL, a file format this app does not control; if that shape changes, the ink stops updating and nothing else breaks.
-- Agents run with `--dangerously-skip-permissions` by default (`GRAND_SECRETARIAT_FLAGS`). The app inherits that risk and is designed for a single trusted user.
+- Agents run with `--dangerously-skip-permissions` by default. The summon form's **Permissions** choice (**Bypass** / **Ask first**) turns it off per agent. The app inherits that risk and is designed for a single trusted user.
 - Node 22+ is required. `node-pty` is a native module.
 
 ## Scope

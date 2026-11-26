@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import pty from 'node-pty';
-import { AGENT_FLAGS, LAUNCHER_BIN, SCROLLBACK_BYTES, STATE_DIR } from './config.js';
+import { AGENT_FLAGS, BYPASS_PERMISSIONS_FLAG, LAUNCHER_BIN, SCROLLBACK_BYTES, STATE_DIR } from './config.js';
 import { hookTokenFor } from './claude-hooks-settings.js';
 import { applySubagentHook, publicSoldiers } from './subagent-soldier-tracker.js';
 import { DismissedScribeHistory } from './dismissed-scribe-history.js';
@@ -13,7 +13,7 @@ import { DismissedScribeHistory } from './dismissed-scribe-history.js';
 const STATE_FILE = path.join(STATE_DIR, 'sessions.json');
 // An agent that exits this soon after starting failed to start; keep it visible with its output.
 const EARLY_EXIT_MS = 15_000;
-const SAVED_FIELDS = ['id', 'ticket', 'repo', 'profile', 'mode', 'createdAt', 'hasConversation', 'claudeSessionId'];
+const SAVED_FIELDS = ['id', 'ticket', 'repo', 'profile', 'mode', 'bypassPermissions', 'createdAt', 'hasConversation', 'claudeSessionId'];
 // Statuses that keep a scribe before the throne; they survive a server restart (see `throne`).
 const THRONE_STATUSES = new Set(['asking', 'done']);
 /** The saved throne state, if valid: {status, since, question}. */
@@ -35,8 +35,8 @@ export class AgentSessionStore extends EventEmitter {
 
   /** Public view of all agents, oldest first. */
   list() {
-    return [...this.sessions.values()].map(({ id, ticket, repo, profile, status, createdAt, statusSince, activity, activityTask, order, orderedAt, question, soldiers, extras }) => ({
-      id, ticket, repo, repoName: path.basename(repo), profile, status, createdAt, statusSince,
+    return [...this.sessions.values()].map(({ id, ticket, repo, profile, bypassPermissions, status, createdAt, statusSince, activity, activityTask, order, orderedAt, question, soldiers, extras }) => ({
+      id, ticket, repo, repoName: path.basename(repo), profile, bypassPermissions: bypassPermissions !== false, status, createdAt, statusSince,
       orderedAt: orderedAt || 0, // when the user last submitted a prompt (ms), from the UserPromptSubmit hook
       // `activity` only means something while the agent is working.
       activity: status === 'working' ? activity || 'Thinking' : null,
@@ -59,9 +59,12 @@ export class AgentSessionStore extends EventEmitter {
   /** How many of this agent's sub-agents (soldiers) are still out. */
   soldiersOutOf(id) { return this.sessions.get(id)?.soldiers?.length ?? 0; }
 
-  /** `mode`: 'new', 'continue' (`--continue`) or 'resume' (`--resume`, opens Claude's picker). */
-  create({ repo, profile, ticket, prompt, mode = 'new' }) {
-    const meta = { id: randomUUID(), ticket, repo, profile, mode, createdAt: Date.now(), hasConversation: false };
+  /**
+   * `mode`: 'new', 'continue' (`--continue`) or 'resume' (`--resume`, opens Claude's picker).
+   * `bypassPermissions`: false makes the agent ask before each tool use, like plain `claude`.
+   */
+  create({ repo, profile, ticket, prompt, mode = 'new', bypassPermissions = true }) {
+    const meta = { id: randomUUID(), ticket, repo, profile, mode, bypassPermissions, createdAt: Date.now(), hasConversation: false };
     this.#spawn(meta, prompt);
     this.#persist();
     return meta.id;
@@ -99,7 +102,9 @@ export class AgentSessionStore extends EventEmitter {
       sessionArgs = ['--resume']; // Claude shows its own session picker in the terminal
       prompt = null; // a trailing argument would be read as the session to resume
     }
-    const args = [...(meta.profile ? [meta.profile] : []), ...AGENT_FLAGS, '--settings', this.hooksSettingsFile, ...sessionArgs, '--name', meta.ticket];
+    // Agents saved before this was a choice have no value: they ran with permissions skipped.
+    const permissionArgs = meta.bypassPermissions === false ? [] : [BYPASS_PERMISSIONS_FLAG];
+    const args = [...(meta.profile ? [meta.profile] : []), ...permissionArgs, ...AGENT_FLAGS, '--settings', this.hooksSettingsFile, ...sessionArgs, '--name', meta.ticket];
     // A leading space keeps an order like "- fix x" from being parsed as a CLI option.
     if (prompt) args.push(prompt.startsWith('-') ? ` ${prompt}` : prompt);
 

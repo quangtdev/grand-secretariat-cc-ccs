@@ -242,7 +242,8 @@ export class TerminalPanel {
     this.dock.querySelector('#dock-ticket').textContent = session.ticket;
     // The profile is absent when agents run with plain `claude` (no ccs launcher).
     const meta = this.dock.querySelector('#dock-meta');
-    meta.textContent = [tailOfPath(session.repo), session.profile].filter(Boolean).join(' · ');
+    // An agent summoned with permission prompts on says so: it will stop and ask more often.
+    meta.textContent = [tailOfPath(session.repo), session.profile, session.bypassPermissions === false && 'asks first'].filter(Boolean).join(' · ');
     meta.title = session.repo;
     // "Not now" while it waits before the ruler; "call it up" once it has gone back to its desk.
     const defer = this.dock.querySelector('#dock-defer');

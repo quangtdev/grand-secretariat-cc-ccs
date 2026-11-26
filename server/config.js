@@ -32,9 +32,13 @@ export const PROFILES = configuredProfiles !== undefined
   ? configuredProfiles.split(',').map((s) => s.trim()).filter(Boolean)
   : (path.basename(LAUNCHER_BIN) === 'ccs' ? readCcsProfiles() : []);
 
+// Flag that starts an agent with its permission prompts skipped. Chosen per agent in the summon
+// form (on by default), so it is never taken from GRAND_SECRETARIAT_FLAGS.
+export const BYPASS_PERMISSIONS_FLAG = '--dangerously-skip-permissions';
+
 // Extra flags given to every agent.
-export const AGENT_FLAGS = (process.env.GRAND_SECRETARIAT_FLAGS ?? '--dangerously-skip-permissions')
-  .split(' ').filter(Boolean);
+export const AGENT_FLAGS = (process.env.GRAND_SECRETARIAT_FLAGS ?? '')
+  .split(' ').filter((flag) => flag && flag !== BYPASS_PERMISSIONS_FLAG);
 
 // Where session metadata and the generated hooks file live between restarts.
 export const STATE_DIR = process.env.GRAND_SECRETARIAT_STATE_DIR || path.join(home, '.local', 'state', 'grand-secretariat');
