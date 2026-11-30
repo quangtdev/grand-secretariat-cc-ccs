@@ -115,13 +115,14 @@ A world is the look of one court: lights, buildings, costumes, figure bodies and
 
 | File | Role | LOC |
 |---|---|---|
-| `standup-call-board.js` | `createStandupCallBoard()`: the default board world's `StageDriver`; the call grid (You, one tile per agent in join order, Invite), tiles kept per agent and patched in place, `focus`/`release` hand the shared screen on | 159 |
-| `standup-call-participant-tile.js` | One participant tile: a real button, name, role, ticket, context and guest-count pills, status chip, caption strip with the step or question; text only through `textContent` | 82 |
+| `standup-call-board.js` | `createStandupCallBoard()`: the default board world's `StageDriver`; the call grid (You, one tile per agent in join order, Invite), tiles kept per agent; `sync()` on every feed for joins, leaves and poses, `render()` for text (throttled); `focus`/`release` hand the shared screen on; sets `--call-cols` | 164 |
+| `standup-call-participant-tile.js` | One participant tile: a real button, name, role, ticket, context and guest-count pills, status chip, caption strip with the step or question; `data-deferred` marks a lowered hand; text only through `textContent` | 89 |
 | `standup-call-guest-tiles.js` | Guests (sub-agents) under their lead: up to four mini tiles, then "+N more"; reconciled by sub-agent id | 71 |
 | `standup-call-meeting-header.js` | Meeting header: app name, "your turn" pill with the oldest raised hand, updates waiting, in-call count, call clock (paused while hidden, hh:mm every 15 s under the power saver) | 90 |
-| `standup-call-meeting-text.js` | Pure numbers and words of the header and You tile (who waits, the longest wait) | 56 |
-| `standup-call-you-tile.js` | The You tile (waiting count, opens the longest wait) and the Invite tile (starts a new agent) | 48 |
-| `standup-call-shared-screen.js` | Shared screen: keeps `.is-sharing-screen` on `#shell`, the presenter's "Sharing screen" chip and the header line; the re-grid itself is CSS | 60 |
+| `standup-call-meeting-text.js` | Pure numbers and words of the header and You tile (who waits, the longest wait); `createCallStartMemory()` (the clock never runs backwards), `updatesLine()` (one or many updates waiting), `columnsFor()` (tile columns by count) | 77 |
+| `standup-call-you-tile.js` | The You tile (the waiting caption, opens the longest wait) and the Invite tile (starts a new agent) | 48 |
+| `standup-call-shared-screen.js` | Shared screen: keeps `.is-sharing-screen` on `#shell`, the presenter's "Sharing screen" chip and the header line; the re-grid itself is CSS, a short crossfade on the swap | 66 |
+| `standup-call-focus-heir.js` | `createFocusHeir()`: where keyboard focus goes when its tile leaves (dismissed, or the presenter returns to the grid): the nearest visible enabled button in a seat that is not leaving, else the header's turn pill; `remember()` is called before the seat goes | 39 |
 | `standup-call-tile-motion.js` | WAAPI motion: join and leave (fade and scale), sent-message flash and laptop ping; crossfades under reduced motion | 32 |
 | `standup-call-seeded-appearance.js` | One id always draws the same person in the same room: body colour, hair, head shape, accessory, backdrop; avoids the status hues | 97 |
 | `standup-call-character-svg.js` | Assembles the SVG character once per agent with every pose inside it | 47 |
@@ -129,7 +130,7 @@ A world is the look of one court: lights, buildings, costumes, figure bodies and
 | `standup-call-character-head.js`, `-limbs.js`, `-props.js`, `-rooms.js` | Head and headgear; arms and hands per pose family; chair, desk, laptop, mug, bubbles, camera-off badge; six room backdrops | 81, 39, 60, 82 |
 | `order-rail-board.js` | `createOrderRailBoard()`: the order rail board world's `StageDriver`; stations, docket placement and FLIP, focus kept on re-insert and handed on when a focused docket leaves, station heads (count, oldest wait) | 193 |
 | `order-rail-docket-card.js` | One docket: markup, in-place patching (status band, step, order, prep cooks, context gauge), the per-agent dye of its clip | 110 |
-| `order-rail-docket-motion.js` | WAAPI motion: station-to-station flight by a clone plus the landing swing, print, spike, step roll, order stamp; `still()` for reduced motion | 129 |
+| `order-rail-docket-motion.js` | WAAPI motion: station-to-station flight by a clone plus the landing swing, print, spike, step roll, order stamp; reduced motion from `ui/reduced-motion.js` | 127 |
 
 ## Scene (`src/scene/`)
 
@@ -190,7 +191,8 @@ The sounds and music are the Huế court's own. A new world reuses them (see [co
 | File | Role | LOC |
 |---|---|---|
 | `activity-text.js` | `activityText()`: the step an agent is on, worded by the current world (the server sends the Huế text plus the delegation task) | 6 |
-| `apply-vocabulary-to-page.js` | Replaces the Huế text `index.html` carries before boot with the active world's words | 13 |
+| `apply-vocabulary-to-page.js` | Replaces the neutral placeholders `index.html` carries before boot (empty title and hint) with the active world's words | 14 |
+| `reduced-motion.js` | `still()`: the one `prefers-reduced-motion` reading, shared by the order rail, the standup call and the dock popup | 6 |
 | `dock-popup-close-on-outside-click.js` | Popup mode: a real click outside the popup hides it; a press that becomes a drag, or a click that opens another scribe, does not | 36 |
 | `world-picker.js` | `WorldPicker`: globe button in the rail foot; a popover of radio options (label and one-line note); click, Enter or Space chooses (arrow keys only move); a different world calls `chooseWorld()` and reloads | 80 |
 | `power-saver-toggle.js` | `PowerSaverToggle`: leaf button in the rail foot; `aria-pressed`; remembers the choice in `localStorage` (`grand-secretariat:saver`); calls `onChange` at once and once at start | 49 |
@@ -221,10 +223,10 @@ The sounds and music are the Huế court's own. A new world reuses them (see [co
 | `court-shell.css` | `:root` tokens, three-column shell, rail (19rem), roster rows with step line, chips, toast (ink material, petition question), petition animation, toast dots, sound toggles and rail-foot buttons, reduced-motion and 820 px rules | 360 |
 | `court-dock.css` | Dock: tab strip, header, activity strip (asking strip is glaze), form controls, segments, terminal well, the annals panel (`.annals-*`), 1100 px rule. The `.status-pill` rules are no longer used by the markup | 294 |
 | `world-themes.css` | Per-world shell colours: one block per world that sets its own rail and ink tokens over `court-shell.css`'s `:root`; the Huế worlds have none, the Standup call has a dark one | 83 |
-| `standup-call-board.css` | The Standup call board: dark call-stage tokens, 4:3 camera tiles with name and role pills and the caption strip, status chips, the raised-hand ring, filmstrip tiles (imports the header and guests file) | 183 |
+| `standup-call-board.css` | The Standup call board: dark call-stage tokens, 4:3 camera tiles with name and role pills and the caption strip, status chips, the raised-hand ring, lowered-hand tiles at rest, filmstrip tiles (imports the header and guests file) | 192 |
 | `standup-call-header-and-guests.css` | Meeting header and the guest strip | 68 |
 | `standup-call-characters.css` | Pose visibility and the few cheap loops (blink, sway, typing, cursor); calm under the power saver and reduced motion | 72 |
-| `standup-call-shared-screen.css` | Shared screen: re-places the existing dock on the main stage and the call as a filmstrip, docked mode and windows wider than 1100px only | 74 |
+| `standup-call-shared-screen.css` | Shared screen: re-places the existing dock on the main stage and the call as a filmstrip, docked mode and windows wider than 1100px only; filmstrip height and icon-only status | 83 |
 | `order-rail-board.css` | The Order rail board: paper/steel tokens, stations with a graphite rail, dockets (clip, status band, tear line, gauge), the petition ring (`::after`), the ticket slot, stacking under a 44rem stage (container query) | 230 |
 
 Fonts are imported in `src/main.js` from `@fontsource` packages (Be Vietnam Pro 400, 500, 600; JetBrains Mono 400, 700).
@@ -249,10 +251,11 @@ Fonts are imported in `src/main.js` from `@fontsource` packages (Be Vietnam Pro 
 | File | Covers | LOC |
 |---|---|---|
 | `deferred-petitions.test.js` | Only asking/done can be deferred; a deferral lasts one wait; calling up again restores the throne | 33 |
-| `order-rail-board-world.test.js` | The board pack passes `assertWorldPack`; missing vocabulary, a missing `loadBoard`, empty board words or an unknown `kind` are refused; `index.html`'s pre-paint id list matches `WORLDS` and its `fallback` is `DEFAULT_WORLD` | 33 |
+| `order-rail-board-world.test.js` | The board pack passes `assertWorldPack`; missing vocabulary, a missing `loadBoard`, empty board words or an unknown `kind` are refused; `index.html`'s pre-paint id list matches `WORLDS` and its `fallback` is `DEFAULT_WORLD` | 35 |
 | `standup-call-world-pack.test.js` | The pack passes `assertWorldPack`, names its driver, brings every board word; registered first; its icons are valid | 38 |
-| `standup-call-characters.test.js` | Seeded looks are stable and varied, pose mapping, safe SVG markup | 99 |
-| `standup-call-meeting-text.test.js` | Header numbers and the You tile's pick | 62 |
+| `standup-call-characters.test.js` | Seeded looks are stable and varied, pose mapping, loops off for reduced motion, power saver and petitions, safe SVG markup | 130 |
+| `standup-call-meeting-text.test.js` | Header numbers, the call clock's memory, the update plural, tile columns and the You tile's pick | 85 |
+| `standup-call-filmstrip-fit.test.js` | The filmstrip's budget, read from `standup-call-board.css`: header, 4:3 seat, padding for the rings, a scrollbar | 34 |
 | `ink-left-steps.test.js` | `inkLeftSteps()`: no reading is full, 100 - pct in 5 % steps, clamping, no churn within a step | 26 |
 | `ink-level-text.test.js` | `inkText()`, `inkDetail()`, `formatTokens()` | 30 |
 | `transcript-usage-parse.test.js` | Context and totals per message id, ignored lines, compaction, partial lines, the 1M latch and the env override | 60 |
