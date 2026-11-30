@@ -1,0 +1,72 @@
+/* Standup-call characters: pose visibility and the few cheap loops. The SVG is built once; the
+   tile sets data-pose (starting | idle | working | asking | parked | done | exited) on an ancestor.
+   Loops (blink, plant sway, typing hands, cursor) are opacity/transform only and are OFF under
+   prefers-reduced-motion and the power saver (.is-calm on the board). The ambient ones (blink,
+   sway) also stop while a petition waits (.is-petition-waiting, The Petition Holds Rule).
+   The asking ring on the tile is the one loop that stays and lives in the board stylesheet. */
+
+.ch { display: block; width: 100%; height: 100%; }
+.ch .pz { display: none; }
+
+[data-pose="starting"] .ch .pz-starting,
+[data-pose="idle"] .ch .pz-idle,
+[data-pose="working"] .ch .pz-working,
+[data-pose="asking"] .ch .pz-asking,
+[data-pose="parked"] .ch .pz-parked,
+[data-pose="done"] .ch .pz-done,
+[data-pose="exited"] .ch .pz-exited { display: inline; }
+
+/* Status-coloured parts take the shared tokens, so they match chips and rings in every world. */
+.ch-glaze { fill: var(--glaze, oklch(0.8 0.145 82)); stroke: var(--glaze-ink, oklch(0.25 0.05 60)); }
+.ch-glaze-ink { stroke: var(--glaze-ink, oklch(0.25 0.05 60)); }
+.ch-glaze-ink-fill { fill: var(--glaze-ink, oklch(0.25 0.05 60)); }
+.ch-jade { fill: var(--jade, oklch(0.8 0.085 165)); }
+.ch-jade-ink { stroke: var(--jade-ink, oklch(0.24 0.04 165)); }
+
+/* Parts that move keep their own origin (user units: the viewBox is 160x120). */
+.ch-eyes, .ch-sway, .ch-bubble, .ch-hand { transform-box: fill-box; }
+.ch-eyes { transform-origin: 50% 50%; }
+.ch-sway { transform-origin: 50% 100%; }
+.ch-bubble { transform-origin: 100% 100%; }
+.ch-lean { transform-origin: 58px 92px; }
+.ch-raise { transform-origin: 74px 70px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* posture: leaning in to the laptop eases over 220ms */
+  .ch-lean { transition: transform 220ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)); }
+  [data-pose="working"] .ch .ch-lean { transform: translate(4px, 1px) rotate(5deg); }
+
+  /* one-shot: sliding into the chair */
+  [data-pose="starting"] .ch :is(.ch-person, .ch-arms .pz) { animation: ch-rise 420ms var(--ease-out, ease-out) both; }
+  /* one-shot: the hand lifts, then holds up for as long as the petition waits */
+  [data-pose="asking"] .ch .ch-raise { animation: ch-lift 380ms var(--ease-out, ease-out) both; }
+  [data-pose="asking"] .ch .ch-bubble { animation: ch-pop 240ms var(--ease-out, ease-out) both; }
+
+  /* typing: the hands tap in turn, the cursor blinks */
+  [data-pose="working"] .ch .ch-hand { animation: ch-tap 320ms ease-in-out infinite alternate; }
+  [data-pose="working"] .ch .ch-hand-b { animation-delay: -160ms; }
+  [data-pose="working"] .ch .ch-cursor { animation: ch-cursor 1s steps(1) infinite; }
+
+  /* ambient life: a slow blink and a swaying plant, each tile on its own seeded phase */
+  .ch .ch-eyes { animation: ch-blink 5s linear var(--ch-phase, 0s) infinite; }
+  .ch .ch-sway { animation: ch-sway 6s ease-in-out var(--ch-phase, 0s) infinite alternate; }
+}
+
+@keyframes ch-rise { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ch-lift { from { transform: rotate(150deg); } to { transform: none; } }
+@keyframes ch-pop { from { transform: scale(0.5); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ch-tap { from { transform: translateY(0); } to { transform: translateY(-1.600px); } }
+@keyframes ch-cursor { 50% { opacity: 0; } }
+@keyframes ch-blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+@keyframes ch-sway { from { transform: rotate(-2.500deg); } to { transform: rotate(2.500deg); } }
+
+/* A petition waits: the room settles. Typing is the agent's own work and keeps its posture. */
+.is-petition-waiting .ch :is(.ch-eyes, .ch-sway) { animation: none; }
+
+/* Power saver and reduced motion: no loops, no transitions; every pose still shows its posture. */
+.is-calm .ch *,
+.is-calm .ch { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ch, .ch * { animation: none !important; transition: none !important; }
+  [data-pose="working"] .ch .ch-lean { transform: translate(4px, 1px) rotate(5deg); }
+}
