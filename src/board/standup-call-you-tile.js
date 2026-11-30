@@ -7,11 +7,11 @@ import { setText } from './standup-call-participant-tile.js';
 import { waitingCount } from './standup-call-meeting-text.js';
 
 // A neutral person on a quiet wall: constants only, so it may go through innerHTML.
-const SILHOUETTE = `<svg class="ch call-you-figure" viewBox="0 0 160 120" aria-hidden="true" focusable="false">
-  <rect width="160" height="120" fill="oklch(0.9 0.012 265)"/>
-  <rect y="96" width="160" height="24" fill="oklch(0.82 0.015 265)"/>
-  <path d="M34 120c0-26 20-40 46-40s46 14 46 40Z" fill="oklch(0.55 0.02 265)"/>
-  <circle cx="80" cy="52" r="23" fill="oklch(0.68 0.02 265)"/></svg>`;
+const SILHOUETTE = `<svg class="ch call-you-figure" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <rect width="160" height="120" fill="oklch(0.27 0.016 265)"/>
+  <circle cx="80" cy="60" r="34" fill="oklch(0.34 0.018 265)"/>
+  <path d="M46 120c0-22 15-33 34-33s34 11 34 33Z" fill="oklch(0.5 0.02 265)"/>
+  <circle cx="80" cy="50" r="15" fill="oklch(0.5 0.02 265)"/></svg>`;
 
 /** @returns {HTMLButtonElement} */
 export function createYouTile(boardWords) {
@@ -20,7 +20,7 @@ export function createYouTile(boardWords) {
   tile.className = 'call-tile call-you';
   tile.innerHTML = `<span class="call-picture">${SILHOUETTE}</span>
     <span class="call-caption">
-      <span class="call-name-row"><span class="call-name"></span><span class="call-chip call-role"></span></span>
+      <span class="call-name-row"><span class="call-chip call-name"></span><span class="call-chip call-role"></span></span>
       <span class="call-activity"></span>
     </span>`;
   setText(tile.querySelector('.call-name'), boardWords.you);

@@ -16,7 +16,7 @@ import { still } from './order-rail-docket-motion.js';
 import { createSharedScreen } from './standup-call-shared-screen.js';
 
 // Tiles per row by the number of tiles (you and Invite included): a video call fills its rows.
-const columnsFor = (tiles) => (tiles <= 4 ? Math.max(tiles, 1) : tiles <= 6 ? 3 : tiles <= 12 ? 4 : 5);
+const columnsFor = (tiles) => (tiles <= 4 ? Math.max(tiles, 1) : tiles <= 6 ? 3 : tiles <= 16 ? 4 : 5);
 
 /**
  * @param {{world: import('../worlds/world-pack-contract.js').BoardWorldPack, handlers: {onOpen: Function, onClose: Function, onSummon: Function, onHover: Function}}} options

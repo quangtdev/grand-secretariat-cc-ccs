@@ -85,7 +85,8 @@
 
 /* Standup call (web board): a slate rail and ink at hue 265 with chroma kept under 0.03, like the dim
  * chrome of a video-call app. Glaze (82) and jade (165) stay the only colour on the rail, so a raised hand
- * is the loudest thing on screen; --mist is the soft off-white behind the tiles. The board's own tokens live in
+ * is the loudest thing on screen. --mist is the stage ground: a call window is dark, so for this board world
+ * (no daylight scene behind it) the stage is a deep slate, darker than the rail. The board's own tokens live in
  * styles/standup-call-board.css. */
 :root[data-world="standup-call"] {
   --lacquer: oklch(0.3 0.02 265);
@@ -97,5 +98,5 @@
   --ink-line: oklch(0.35 0.018 265);
   --ink-edge: oklch(0.56 0.02 265);
   --ink-dim: oklch(0.77 0.018 265);
-  --mist: #e6e8ef;
+  --mist: oklch(0.2 0.013 265);
 }

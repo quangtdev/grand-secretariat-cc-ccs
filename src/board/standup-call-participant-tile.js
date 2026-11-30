@@ -30,11 +30,12 @@ export function createTile(session) {
       <span class="call-chip call-presenting" hidden>${ICONS.console}</span>
     </span>
     <span class="call-caption">
-      <span class="call-name-row"><span class="call-name"></span><span class="call-chip call-role"></span><span class="call-chip call-guest-count" hidden>${ICONS.guest}<span class="call-guest-number"></span></span></span>
+      <span class="call-name-row"><span class="call-chip call-name"></span><span class="call-chip call-role"></span><span class="call-chip call-guest-count" hidden>${ICONS.guest}<span class="call-guest-number"></span></span><span class="call-chip call-ink"></span></span>
       <span class="call-activity"></span>
-      <span class="call-chip call-ink"></span>
     </span>`;
-  part(tile, 'picture').prepend(characterElement(appearanceOf(session.id)));
+  const figure = characterElement(appearanceOf(session.id));
+  figure.setAttribute('preserveAspectRatio', 'xMidYMid slice'); // the 4:3 room fills the 16:10 camera
+  part(tile, 'picture').prepend(figure);
   return tile;
 }
 
@@ -49,7 +50,9 @@ export function patchTile(tile, session, boardWords) {
   }
   if (session.deferred) tile.dataset.deferred = 'true'; else delete tile.dataset.deferred;
 
-  setText(part(tile, 'status-label'), session.deferred ? `${words.deferredNote} · ${status.label}` : status.label);
+  const statusWords = session.deferred ? `${words.deferredNote} · ${status.label}` : status.label;
+  setText(part(tile, 'status-label'), statusWords);
+  part(tile, 'status').title = statusWords; // the filmstrip shows the icon alone
   setText(part(tile, 'status-time'), formatElapsed(session.statusSince));
   setText(part(tile, 'name'), session.ticket ?? '');
   const label = `${session.ticket ?? ''}, ${status.label}`;
