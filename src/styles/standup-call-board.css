@@ -54,14 +54,14 @@
 .call-seat.is-leaving { pointer-events: none; }
 .call-empty { grid-column: 1 / -1; padding: 0.5rem; color: var(--call-dim); font-size: 0.8125rem; text-align: center; }
 
-/* The tile: a camera. The picture fills it (16:10); the caption floats over its foot. */
+/* The tile: a camera. The picture fills it (4:3, the room's own shape, so no head is cropped); the caption floats over its foot. */
 .call-tile {
   --edge: var(--ink-line);
   position: relative;
   flex: none;
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 3;
   padding: 0;
   border: 2px solid var(--edge);
   border-radius: 0.875rem;
@@ -165,7 +165,7 @@
   justify-content: center;
   gap: 0.5rem;
   min-height: 8rem;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 4 / 3;
   padding: 0.875rem;
   border: 2px dashed var(--ink-edge);
   border-radius: 0.875rem;

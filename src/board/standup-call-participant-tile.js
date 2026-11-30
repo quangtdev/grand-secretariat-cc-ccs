@@ -34,7 +34,7 @@ export function createTile(session) {
       <span class="call-activity"></span>
     </span>`;
   const figure = characterElement(appearanceOf(session.id));
-  figure.setAttribute('preserveAspectRatio', 'xMidYMid slice'); // the 4:3 room fills the 16:10 camera
+  figure.setAttribute('preserveAspectRatio', 'xMidYMid slice'); // the 4:3 room fills the 4:3 camera; slice only matters at odd filmstrip sizes
   part(tile, 'picture').prepend(figure);
   return tile;
 }
