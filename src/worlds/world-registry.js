@@ -48,7 +48,7 @@ export const WORLDS = [
   },
 ];
 
-export const DEFAULT_WORLD = 'hue-court';
+export const DEFAULT_WORLD = 'standup-call';
 const KEY = 'grand-secretariat:world';
 const known = (id) => WORLDS.some((world) => world.id === id);
 

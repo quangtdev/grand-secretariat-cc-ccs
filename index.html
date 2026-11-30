@@ -7,12 +7,12 @@
   <title>Grand Secretariat</title>
   <script>
     // Marks the page with the chosen world before first paint, so the world's UI colours
-    // (styles/world-themes.css) never flash the Huế ones. Same choice as worlds/world-registry.js
+    // (styles/world-themes.css) never flash another world's. Same choice as worlds/world-registry.js
     // (?world= wins, then the remembered one; unknown ids mean the default): keep these ids in sync with WORLDS there.
     (function () {
-      var ids = ['standup-call', 'hue-court', 'hue-pixel', 'zoo', 'office', 'space-station', 'order-rail'], id = new URLSearchParams(location.search).get('world');
+      var ids = ['standup-call', 'hue-court', 'hue-pixel', 'zoo', 'office', 'space-station', 'order-rail'], fallback = 'standup-call', id = new URLSearchParams(location.search).get('world');
       if (ids.indexOf(id) < 0) { try { id = localStorage.getItem('grand-secretariat:world'); } catch (e) { id = null; } }
-      document.documentElement.dataset.world = ids.indexOf(id) < 0 ? 'hue-court' : id;
+      document.documentElement.dataset.world = ids.indexOf(id) < 0 ? fallback : id;
     })();
   </script>
   <link rel="stylesheet" href="/src/styles/court-shell.css">
