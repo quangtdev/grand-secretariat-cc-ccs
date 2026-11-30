@@ -10,6 +10,7 @@ import orderRail from '../src/worlds/order-rail/order-rail-world-pack.js';
 test('order-rail is a complete board world pack', () => {
   assert.equal(orderRail.kind, 'board');
   assert.doesNotThrow(() => assertWorldPack(orderRail));
+  assert.equal(typeof orderRail.loadBoard, 'function');
   for (const key of ['stationPass', 'stationLine', 'stationReady', 'order', 'oldest']) assert.ok(orderRail.board[key], key);
 });
 
@@ -20,6 +21,10 @@ test('a board pack missing its vocabulary is refused', () => {
 test('a board pack missing a board word, or with an unknown kind, is refused', () => {
   assert.throws(() => assertWorldPack({ ...orderRail, board: { ...orderRail.board, passEmpty: '' } }), /board\.passEmpty/);
   assert.throws(() => assertWorldPack({ ...orderRail, kind: 'bord' }), /kind/);
+});
+
+test('a board pack without a driver loader is refused', () => {
+  assert.throws(() => assertWorldPack({ ...orderRail, loadBoard: undefined }), /loadBoard/);
 });
 
 test('index.html lists every registered world before first paint', () => {

@@ -58,19 +58,19 @@ const audio = new CourtAudio($('sound-controls'), world.audio);
 new WorldPicker($('world-controls'), world.id);
 new AppMaintenanceControls($('app-controls'), { busyCount: () => state.sessions.filter((s) => s.status === 'working').length });
 
-const handlers = { onOpen: openTerminal, onSummon: openSummon, onHistory: openHistory, onAnnals: openAnnals, onHover: setHover };
+const handlers = { onOpen: openTerminal, onClose: closeDock, onSummon: openSummon, onHistory: openHistory, onAnnals: openAnnals, onHover: setHover };
 /** @type {import('./worlds/world-pack-contract.js').StageDriver} */
 let stage;
 try {
   // Each driver is its own chunk: a board world never loads three.js.
   const driver = world.kind === 'board'
-    ? (await import('./board/order-rail-board.js')).createOrderRailBoard
+    ? await world.loadBoard()
     : (await import('./scene/court-stage-driver.js')).createCourtStageDriver;
   stage = driver({ world, audio, handlers });
 } catch (error) {
   console.error(`World "${world.id}" could not be built`, error);
   if (world.id === DEFAULT_WORLD) throw error;
-  resetToDefaultWorld(); // a broken world must not keep the app from starting: forget it and reload into Huế
+  resetToDefaultWorld(); // a broken world must not keep the app from starting: forget it and reload into the default world
   await new Promise(() => {}); // the page is leaving
 }
 const rail = new RosterRail({ tally: $('tally'), roster: $('roster'), summonButton: $('summon-button'), historyButton: $('history-button'), annalsButton: $('annals-button') }, handlers);

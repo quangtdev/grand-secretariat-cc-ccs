@@ -2,7 +2,7 @@
 // agent is reachable by keyboard and screen reader. Built once per agent and patched in place
 // on every render, so the motion layer (order-rail-docket-motion.js) can keep animating it.
 import { words, counted } from '../worlds/world-vocabulary.js';
-import { activityText } from '../ui/activity-text.js';
+import { activityText, stepLine } from '../ui/activity-text.js';
 import { inkDetail, inkText, LOW_AT } from '../ui/ink-level-text.js';
 import { ICONS, escapeHtml, formatElapsed, statusOf } from '../status-vocabulary.js';
 
@@ -14,13 +14,6 @@ function dyeOf(id) {
   let hash = 0;
   for (const char of String(id)) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   return DYES[hash % DYES.length];
-}
-
-/** The line that matters now: the live step or what is asked. The band already says the status. */
-export function stepLine(session) {
-  if (session.status === 'working') return activityText(session) || 'Thinking';
-  if (session.status === 'asking') return session.question || '';
-  return '';
 }
 
 /** @returns {HTMLButtonElement} an empty docket for this agent; fill it with patchDocket */

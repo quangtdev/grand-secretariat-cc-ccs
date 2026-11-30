@@ -148,8 +148,8 @@ import { checkAudioAndVocabulary } from './world-audio-and-vocabulary-contract.j
  * @property {(sessions: object[]) => void} render    the throttled shell render (text that changes often)
  * @property {(ids: string[], selectedId: string|null) => void} highlight  hovered and selected agents
  * @property {() => void} hovered                     the hovered agent changed
- * @property {(id: string) => void} focus             its terminal opened: bring it into view
- * @property {() => void} release                     nothing is open any more
+ * @property {(id: string) => void} focus             its terminal opened: bring it into view (a board may restyle `#shell` here)
+ * @property {() => void} release                     nothing is open any more (and undo what focus restyled)
  * @property {(on: boolean) => void} setPowerSaver
  * @property {() => void} dictate                     the user types an order in the dock
  * @property {(id: string) => void} edict             an order was sent to this agent
@@ -164,7 +164,8 @@ import { checkAudioAndVocabulary } from './world-audio-and-vocabulary-contract.j
  * @property {string} label
  * @property {import('./world-audio-and-vocabulary-contract.js').WorldAudio} audio
  * @property {import('./world-audio-and-vocabulary-contract.js').WorldVocabulary} vocabulary
- * @property {Record<string, string>} board  the board's own words: station names, their empty notes, 'oldest', 'order' (BOARD_WORDS)
+ * @property {Record<string, string>} board  the board's own words (non-empty strings); which keys exist is the world's own business, checked by its own test
+ * @property {() => Promise<(options: {world: object, audio: object, handlers: object}) => StageDriver>} loadBoard  loads the board's driver chunk (a dynamic import, so a board never ships with the other worlds)
  */
 
 /**
@@ -182,8 +183,6 @@ import { checkAudioAndVocabulary } from './world-audio-and-vocabulary-contract.j
  * @property {number} [petitionSpacing]  world units between neighbouring petitioners (default 1.3, see petitionSpot)
  */
 
-// The board's own words (board/order-rail-board.js reads each one).
-const BOARD_WORDS = ['stationPass', 'stationLine', 'stationReady', 'passEmpty', 'lineEmpty', 'readyEmpty', 'oldest', 'order'];
 const BODY_FACTORIES = ['agent', 'ruler', 'helper', 'porter', 'workplace', 'edictProjectile'];
 const PALETTE_KEYS = ['ring', 'pool', 'portalSummon', 'portalDismiss', 'edictTrail'];
 const LIGHTS = ['hemi', 'sun', 'rim'];
@@ -199,7 +198,9 @@ export function assertWorldPack(pack) {
     need(pack.kind === undefined || pack.kind === 'scene' || pack.kind === 'board', `kind (unknown "${pack.kind}")`);
     if (pack.kind === 'board') {
       checkAudioAndVocabulary(pack, need); // a board draws no scene: no environment, palette or bodies
-      for (const key of BOARD_WORDS) need(typeof pack.board?.[key] === 'string' && pack.board[key], `board.${key}`);
+      need(typeof pack.loadBoard === 'function', 'loadBoard() (dynamic import of the board driver)');
+      need(pack.board && typeof pack.board === 'object', 'board (the board\'s words)');
+      for (const [key, word] of Object.entries(pack.board ?? {})) need(typeof word === 'string' && word, `board.${key}`);
       if (problems.length) throw new Error(`World pack "${pack.id ?? '?'}" is incomplete: ${problems.join(', ')}`);
       return pack;
     }
