@@ -13,6 +13,7 @@ import { createInviteTile, createYouTile, patchYouTile } from './standup-call-yo
 import { inJoinOrder, longestWaiting } from './standup-call-meeting-text.js';
 import { flash, join, leave } from './standup-call-tile-motion.js';
 import { still } from './order-rail-docket-motion.js';
+import { createSharedScreen } from './standup-call-shared-screen.js';
 
 // Tiles per row by the number of tiles (you and Invite included): a video call fills its rows.
 const columnsFor = (tiles) => (tiles <= 4 ? Math.max(tiles, 1) : tiles <= 6 ? 3 : tiles <= 12 ? 4 : 5);
@@ -40,7 +41,7 @@ export function createStandupCallBoard({ world, handlers }) {
   emptyNote.className = 'call-empty';
   emptyNote.textContent = boardWords.emptyCall;
   const youSeat = document.createElement('div');
-  youSeat.className = 'call-seat';
+  youSeat.className = 'call-seat call-seat-you';
   youSeat.append(youTile);
   const inviteSeat = document.createElement('div');
   inviteSeat.className = 'call-seat call-seat-invite';
@@ -55,6 +56,7 @@ export function createStandupCallBoard({ world, handlers }) {
   let selectedId = null; // the tile whose terminal is open
   let joined = false; // the first fill appears at once, later joins animate
 
+  const shared = createSharedScreen({ shell: document.getElementById('shell'), header, boardWords, tileOf: (id) => seats.get(id)?.tile });
   const reveal = (seat) => seat?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: still() ? 'auto' : 'smooth' });
 
   grid.addEventListener('click', (event) => {
@@ -78,6 +80,7 @@ export function createStandupCallBoard({ world, handlers }) {
     }
     patchYouTile(youTile, sessions, Boolean(longestWaiting(sessions, selectedId)), boardWords);
     header.update(sessions);
+    shared.refresh();
     board.classList.toggle('is-petition-waiting', sessions.some((s) => waitsAtThrone(s) && s.status === 'asking'));
     emptyNote.hidden = sessions.length > 0;
     const tiles = sessions.length + 2;
@@ -140,8 +143,8 @@ export function createStandupCallBoard({ world, handlers }) {
       patchYouTile(youTile, sessions, Boolean(longestWaiting(sessions, selectedId)), boardWords);
     },
     hovered() {},
-    focus(id) { reveal(seats.get(id)?.seat); },
-    release() {},
+    focus(id) { shared.share(id); reveal(seats.get(id)?.seat); },
+    release() { shared.stop(); },
     setPowerSaver(on) {
       board.classList.toggle('is-calm', on);
       header.setCalm(on);

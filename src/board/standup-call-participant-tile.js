@@ -2,7 +2,7 @@
 // reachable by keyboard and screen reader. Built once per agent (the SVG character too) and
 // patched in place on every render. Feed text (ticket, repo, activity, question) only ever goes
 // in through textContent / title; the markup below is constants.
-import { words } from '../worlds/world-vocabulary.js';
+import { words, counted } from '../worlds/world-vocabulary.js';
 import { stepLine } from '../ui/activity-text.js';
 import { inkDetail, inkText } from '../ui/ink-level-text.js';
 import { ICONS, formatElapsed, statusOf } from '../status-vocabulary.js';
@@ -27,9 +27,10 @@ export function createTile(session) {
   tile.innerHTML = `
     <span class="call-picture">
       <span class="call-chip call-status"><span class="call-status-icon"></span><span class="call-status-label"></span><span class="call-status-time"></span></span>
+      <span class="call-chip call-presenting" hidden>${ICONS.console}</span>
     </span>
     <span class="call-caption">
-      <span class="call-name-row"><span class="call-name"></span><span class="call-chip call-role"></span></span>
+      <span class="call-name-row"><span class="call-name"></span><span class="call-chip call-role"></span><span class="call-chip call-guest-count" hidden>${ICONS.guest}<span class="call-guest-number"></span></span></span>
       <span class="call-activity"></span>
       <span class="call-chip call-ink"></span>
     </span>`;
@@ -58,6 +59,13 @@ export function patchTile(tile, session, boardWords) {
   const lead = roleOf(session) === 'lead';
   role.hidden = !lead;
   if (lead) setText(role, boardWords.roleLead);
+  // The filmstrip hides the guest strips: the lead's tile carries their count instead.
+  const guestCount = part(tile, 'guest-count');
+  guestCount.hidden = !lead;
+  if (lead) {
+    setText(part(tile, 'guest-number'), String(session.soldiers.length));
+    guestCount.title = counted(words.helper, session.soldiers.length);
+  }
 
   setText(part(tile, 'activity'), stepLine(session));
 

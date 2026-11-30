@@ -17,24 +17,27 @@ const MARK = `<svg class="call-mark" viewBox="0 0 24 24" width="24" height="24" 
 /**
  * @param {string} appName  the world's app name (words.appName)
  * @param {Record<string, string>} boardWords
- * @param {{onOpen: (id: string) => void}} handlers
+ * @param {{onOpen: (id: string) => void, onClose: () => void}} handlers
  */
 export function createMeetingHeader(appName, boardWords, handlers) {
   const element = document.createElement('header');
   element.className = 'call-header';
   element.setAttribute('role', 'banner');
   element.innerHTML = `${MARK}<span class="call-app"></span>
+    <span class="call-share" hidden><span class="call-share-text"></span><button type="button" class="call-share-stop"></button></span>
     <button type="button" class="call-turn" hidden><span class="call-turn-icon">${ICONS.hand}</span><span class="call-turn-lead"></span><span class="call-turn-question"></span><span class="call-turn-more" hidden></span></button>
     <span class="call-updates" hidden></span>
     <span class="call-meta"><span class="call-count"></span><span class="call-clock" hidden></span></span>`;
   const $ = (name) => element.querySelector(`.call-${name}`);
   $('app').textContent = appName;
+  $('share-stop').textContent = boardWords.stopSharing;
 
   let turnId = null;
   let since = null;
   let calm = false;
   let timer = 0;
   $('turn').addEventListener('click', () => { if (turnId) handlers.onOpen(turnId); });
+  $('share-stop').addEventListener('click', () => handlers.onClose());
 
   const paintClock = () => {
     if (since === null || document.hidden) return;
@@ -72,6 +75,11 @@ export function createMeetingHeader(appName, boardWords, handlers) {
       since = start;
       $('clock').hidden = since === null;
       if (changed) { schedule(); paintClock(); }
+    },
+    /** Shared screen: names the presenter and offers to stop. `null` hides it. (Shown by CSS only while the screen is shared.) */
+    setSharing(ticket) {
+      $('share').hidden = ticket === null;
+      if (ticket !== null) setText($('share-text'), `${boardWords.sharing}: ${ticket}`);
     },
     setCalm(on) {
       calm = on;
