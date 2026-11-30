@@ -1,7 +1,7 @@
 // The standup call's small movements, all Web Animations so a newer one can interrupt an older:
 // a tile or guest fades and scales in when it joins, out when it leaves, and a sent message
 // flashes the tile and pings the laptop screen. Reduced motion keeps every one as a crossfade.
-import { still } from './order-rail-docket-motion.js';
+import { still } from '../ui/reduced-motion.js';
 
 const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const SHRUNK = 'scale(0.92)';

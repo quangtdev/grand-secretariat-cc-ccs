@@ -84,7 +84,9 @@ export const standupCallBoardWords = {
   roleYou: 'you',
   yourTurn: 'Your turn',
   nobodyWaiting: 'Nobody is waiting on you',
-  updatesWaiting: 'updates waiting',
+  updatesWaiting: 'updates waiting', // after a count of two or more
+  updateWaiting: 'update waiting', // after a count of one
+  waitingOnYou: 'waiting on you', // after a count: "3 waiting on you"
   inCall: 'in the call',
   sharing: 'Sharing screen',
   stopSharing: 'Stop sharing',

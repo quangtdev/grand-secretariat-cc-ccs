@@ -3,14 +3,12 @@
 // a short arc (FLIP) and swings from its clip as it lands. The rest is quiet support: a new
 // docket prints out of the rail, a dismissed one is spiked, a new step rolls in, a sent order
 // stamps the docket. Reduced motion keeps every change as a crossfade, without travel or swing.
+import { still } from '../ui/reduced-motion.js';
+
 const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
 // Resting and lifted docket shadows; keep in step with --docket-shadow in styles/order-rail-board.css.
 const SHADOW = '0 1px 2px oklch(0.2 0.01 240 / 0.14), 0 2px 6px oklch(0.2 0.01 240 / 0.08)';
 const SHADOW_LIFTED = '0 10px 18px oklch(0.2 0.01 240 / 0.18), 0 22px 40px oklch(0.2 0.01 240 / 0.14)';
-
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-/** True when movement should be cut down to crossfades. */
-export const still = () => reducedMotion.matches;
 
 /** Records where every docket stands now (the First of FLIP). */
 export function measure(dockets) {

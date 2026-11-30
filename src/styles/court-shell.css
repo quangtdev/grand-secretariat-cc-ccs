@@ -212,6 +212,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* A 2D world renders at a fraction of the screen: scaled up without smoothing, pixels stay square. */
 #court.is-pixelated { image-rendering: pixelated; }
 .chips { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: var(--z-chips); }
+.stage-hint:empty { display: none; } /* before the world's words arrive */
 .stage-hint {
   position: absolute;
   left: 1rem;

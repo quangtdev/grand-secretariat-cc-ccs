@@ -5,7 +5,16 @@
  * (src/board/standup-call-shared-screen.js). Popup mode and narrow windows are untouched: the
  * dock stays a popup or an overlay, so every rule here sits behind both conditions.
  */
-:root[data-world="standup-call"] { --filmstrip-height: 11.25rem; }
+/* The filmstrip's budget, kept in custom properties so test/standup-call-filmstrip-fit.test.js can
+ * check that it adds up: stage height >= header + 4:3 seat + padding above and below + a scrollbar.
+ * The padding also holds the rings drawn outside a tile (asking ring 7px, focus ring on the open tile 10px). */
+:root[data-world="standup-call"] {
+  --filmstrip-height: 13.25rem;
+  --filmstrip-header: 2.75rem;
+  --filmstrip-seat: 10.5rem; /* tile width; its height is 3/4 of it */
+  --filmstrip-pad: 0.75rem; /* above and below the tiles */
+  --filmstrip-scrollbar: 1rem; /* room for a horizontal scrollbar with 7 or more agents */
+}
 
 /* Shown only while sharing; elsewhere these belong to the filmstrip alone. */
 .call-share, .call-guest-count, .call-presenting { display: none; }
@@ -21,7 +30,7 @@
   [data-world="standup-call"] .shell.is-sharing-screen:not(.is-dock-popup) .dock-resizer { display: none; }
 
   /* The filmstrip: header on one line, tiles in one scrolling row. */
-  .is-sharing-screen:not(.is-dock-popup) .call-header { min-height: 2.75rem; padding-block: 0.25rem; gap: 0.625rem; }
+  .is-sharing-screen:not(.is-dock-popup) .call-header { min-height: var(--filmstrip-header); padding-block: 0.25rem; gap: 0.625rem; }
   .is-sharing-screen:not(.is-dock-popup) .call-app,
   .is-sharing-screen:not(.is-dock-popup) .call-updates { display: none; }
   .is-sharing-screen:not(.is-dock-popup) .call-share { display: inline-flex; align-items: center; gap: 0.5rem; flex: none; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
@@ -43,11 +52,11 @@
   .is-sharing-screen:not(.is-dock-popup) .call-grid {
     display: flex;
     gap: 0.75rem;
-    padding: 0.625rem 1rem 0.75rem;
+    padding: var(--filmstrip-pad) 1rem; /* a scrollbar sits below the padding, in the budget above */
     overflow: auto hidden;
     align-items: flex-start;
   }
-  .is-sharing-screen:not(.is-dock-popup) .call-seat { flex: none; width: 10.5rem; max-width: none; }
+  .is-sharing-screen:not(.is-dock-popup) .call-seat { flex: none; width: var(--filmstrip-seat); max-width: none; }
   .is-sharing-screen:not(.is-dock-popup) :is(.call-seat-you, .call-seat-invite, .call-guests, .call-empty, .call-activity, .call-ink, .call-role, .call-status-label, .call-status-time) { display: none; }
   .is-sharing-screen:not(.is-dock-popup) .call-tile { border-radius: 0.625rem; }
   .is-sharing-screen:not(.is-dock-popup) .call-tile[data-status="asking"] { border-width: 2px; }

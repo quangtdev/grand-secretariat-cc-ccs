@@ -2,6 +2,7 @@
 // over it. The choice is remembered per browser. As a popup, the panel grows out of the point
 // that opened it (the clicked figure, chip or roster row) and shrinks back when it closes.
 import { ICONS } from '../status-vocabulary.js';
+import { still } from './reduced-motion.js';
 import { attachPopupDragToMove } from './dock-popup-drag-to-move.js';
 import { attachPopupResizeByEdges } from './dock-popup-resize-by-edges.js';
 
@@ -12,7 +13,6 @@ const POINTER_FRESH_MS = 1500; // a click older than this did not open the panel
 
 const load = () => { try { return localStorage.getItem(MODE_KEY); } catch { return null; } };
 const save = (value) => { try { localStorage.setItem(MODE_KEY, value); } catch { /* storage blocked */ } };
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let mode = load() === 'popup' ? 'popup' : 'docked';
 
@@ -36,7 +36,7 @@ export function attachDockPresentation({ shell, dock }) {
     lastPointer = { x: event.clientX, y: event.clientY, at: performance.now() };
   }, true);
 
-  const animate = () => mode === 'popup' && !reducedMotion.matches;
+  const animate = () => mode === 'popup' && !still();
 
   /** Grow from the last click if it was just now, otherwise from the centre. */
   function growIn() {

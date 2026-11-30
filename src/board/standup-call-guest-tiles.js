@@ -66,6 +66,6 @@ export function patchGuests(strip, soldiers, boardWords, animate = true) {
   if (extra > 0) {
     if (!more) { more = document.createElement('li'); more.className = 'call-guests-more'; }
     setText(more, `+${extra} ${boardWords.moreGuests}`);
-    strip.append(more); // always last
+    if (strip.lastElementChild !== more) strip.append(more); // always last; moved only when something came after it
   } else more?.remove();
 }

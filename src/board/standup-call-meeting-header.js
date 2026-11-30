@@ -5,7 +5,7 @@
 // under the power saver it shows hh:mm and changes at most every 15 s.
 import { ICONS } from '../status-vocabulary.js';
 import {
-  callClock, callStart, participantCount, updatesWaiting, yourTurn,
+  callClock, createCallStartMemory, participantCount, updatesLine, updatesWaiting, yourTurn,
 } from './standup-call-meeting-text.js';
 import { setText } from './standup-call-participant-tile.js';
 
@@ -22,7 +22,6 @@ const MARK = `<svg class="call-mark" viewBox="0 0 24 24" width="24" height="24" 
 export function createMeetingHeader(appName, boardWords, handlers) {
   const element = document.createElement('header');
   element.className = 'call-header';
-  element.setAttribute('role', 'banner');
   element.innerHTML = `${MARK}<span class="call-app"></span>
     <span class="call-share" hidden><span class="call-share-text"></span><button type="button" class="call-share-stop"></button></span>
     <button type="button" class="call-turn" hidden><span class="call-turn-icon">${ICONS.hand}</span><span class="call-turn-lead"></span><span class="call-turn-question"></span><span class="call-turn-more" hidden></span></button>
@@ -34,6 +33,7 @@ export function createMeetingHeader(appName, boardWords, handlers) {
 
   let turnId = null;
   let since = null;
+  const startOf = createCallStartMemory();
   let calm = false;
   let timer = 0;
   $('turn').addEventListener('click', () => { if (turnId) handlers.onOpen(turnId); });
@@ -52,6 +52,8 @@ export function createMeetingHeader(appName, boardWords, handlers) {
 
   return {
     element,
+    /** The "your turn" pill when it shows (a place for focus to land), else null. */
+    turnPill: () => ($('turn').hidden ? null : $('turn')),
     /** Counts, pill and clock from the live sessions. */
     update(sessions) {
       const turn = yourTurn(sessions);
@@ -67,10 +69,9 @@ export function createMeetingHeader(appName, boardWords, handlers) {
       }
       const updates = updatesWaiting(sessions);
       $('updates').hidden = updates === 0;
-      // The word is the plural ('updates waiting'): one update takes the singular.
-      setText($('updates'), `${updates} ${updates === 1 ? boardWords.updatesWaiting.replace(/^updates\b/, 'update') : boardWords.updatesWaiting}`);
+      setText($('updates'), updatesLine(updates, boardWords));
       setText($('count'), `${participantCount(sessions)} ${boardWords.inCall}`);
-      const start = callStart(sessions);
+      const start = startOf(sessions);
       const changed = start !== since;
       since = start;
       $('clock').hidden = since === null;

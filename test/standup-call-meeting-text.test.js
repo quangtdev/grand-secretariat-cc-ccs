@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  callClock, callStart, guestCount, inJoinOrder, longestWaiting, participantCount, roleOf, updatesWaiting, waitingCount, yourTurn,
+  callClock, callStart, columnsFor, createCallStartMemory, guestCount, inJoinOrder, longestWaiting, participantCount, roleOf, updatesLine, updatesWaiting, waitingCount, yourTurn,
 } from '../src/board/standup-call-meeting-text.js';
 
 const agent = (id, status, statusSince, extra = {}) => ({ id, status, statusSince, createdAt: statusSince, soldiers: [], ...extra });
@@ -59,4 +59,27 @@ test('the call starts with the oldest session; empty calls have no start', () =>
 test('join order is by createdAt and stable for ties', () => {
   const order = inJoinOrder([agent('c', 'idle', 30), agent('a', 'idle', 10), { ...agent('b', 'idle', 10), id: 'b' }]);
   assert.deepEqual(order.map((s) => s.id), ['a', 'b', 'c']);
+});
+
+test('the call clock start is remembered while anyone is in the call, and forgotten when it empties', () => {
+  const startOf = createCallStartMemory();
+  assert.equal(startOf([]), null);
+  assert.equal(startOf([agent('a', 'idle', 200), agent('b', 'idle', 900)]), 200);
+  assert.equal(startOf([agent('b', 'idle', 900)]), 200); // the oldest agent was dismissed: the clock keeps running
+  assert.equal(startOf([agent('b', 'idle', 900), agent('c', 'idle', 100)]), 100); // an earlier start still wins
+  assert.equal(startOf([{ id: 'x', status: 'idle' }]), 100); // no createdAt: nothing new to learn
+  assert.equal(startOf([]), null);
+  assert.equal(startOf([agent('d', 'idle', 5000)]), 5000); // a new call starts fresh
+});
+
+test('the header says "1 update waiting" and "2 updates waiting" from plain board words', () => {
+  const boardWords = { updatesWaiting: 'updates waiting', updateWaiting: 'update waiting' };
+  assert.equal(updatesLine(1, boardWords), '1 update waiting');
+  assert.equal(updatesLine(2, boardWords), '2 updates waiting');
+  assert.equal(updatesLine(0, boardWords), '0 updates waiting');
+});
+
+test('columnsFor fills rows: 1-4 tiles one row, then 3, 4 and 5 across', () => {
+  assert.deepEqual([0, 1, 2, 4].map(columnsFor), [1, 1, 2, 4]);
+  assert.deepEqual([5, 6, 7, 16, 17, 40].map(columnsFor), [3, 3, 4, 4, 5, 5]);
 });

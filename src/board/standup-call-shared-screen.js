@@ -3,14 +3,16 @@
 // existing dock (nothing is moved, no second terminal): the re-grid is pure CSS, switched on by
 // `.is-sharing-screen` on #shell (styles/standup-call-shared-screen.css, which also limits it to
 // docked mode and windows wider than 1100px). This module only keeps that class, the presenter's
-// marks and the header's "Sharing screen" line in step with the dock, and gives focus back.
-import { still } from './order-rail-docket-motion.js';
+// marks and the header's "Sharing screen" line in step with the dock, and gives focus back (to the
+// presenter's tile, or its heir when the presenter was dismissed meanwhile).
+import { still } from '../ui/reduced-motion.js';
 
 /**
- * @param {{shell: HTMLElement, header: {setSharing: (ticket: string|null) => void, element: HTMLElement}, boardWords: Record<string, string>, tileOf: (id: string) => HTMLElement|undefined}} options
+ * @param {{shell: HTMLElement, header: {setSharing: (ticket: string|null) => void, element: HTMLElement}, boardWords: Record<string, string>, tileOf: (id: string) => HTMLElement|undefined, heirOf: (seat: Element|null) => HTMLElement|null}} options
  */
-export function createSharedScreen({ shell, header, boardWords, tileOf }) {
+export function createSharedScreen({ shell, header, boardWords, tileOf, heirOf }) {
   let presenterId = null;
+  let presenterSeat = null; // kept: the tile is gone from the board if the presenter was dismissed
 
   const nameOf = (tile) => tile.querySelector('.call-name').textContent;
   const mark = (id, on) => {
@@ -32,6 +34,7 @@ export function createSharedScreen({ shell, header, boardWords, tileOf }) {
       const wasSharing = presenterId !== null;
       if (wasSharing && presenterId !== id) mark(presenterId, false);
       presenterId = id;
+      presenterSeat = tile.closest('.call-seat');
       mark(id, true);
       shell.classList.add('is-sharing-screen');
       header.setSharing(nameOf(tile));
@@ -49,7 +52,10 @@ export function createSharedScreen({ shell, header, boardWords, tileOf }) {
       shell.classList.remove('is-sharing-screen');
       header.setSharing(null);
       fade();
-      if (lost) tileOf(id)?.focus();
+      if (lost) {
+        const tile = tileOf(id);
+        (tile && !tile.disabled ? tile : heirOf(presenterSeat))?.focus({ preventScroll: true });
+      }
     },
     /** The presenter may have been renamed. */
     refresh() {

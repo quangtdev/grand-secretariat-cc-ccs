@@ -2,21 +2,19 @@
 // StageDriver). In place of the 3D court it lays the call out as a grid: you first, one tile per
 // agent in the order they joined (stable: only joins and leaves move anything), guests under their
 // lead, and an Invite tile last. Tiles are kept per agent and patched in place; sync() handles who
-// is here and their pose, render() the text (see the data flow in the phase notes).
+// is here and their pose (cheap: every feed), render() the text (throttled by the shell).
 import { words } from '../worlds/world-vocabulary.js';
 import { applyVocabularyToPage } from '../ui/apply-vocabulary-to-page.js';
 import { waitsAtThrone } from '../status-vocabulary.js';
-import { createTile, patchTile } from './standup-call-participant-tile.js';
+import { createTile, markTile, patchTile } from './standup-call-participant-tile.js';
 import { createGuestStrip, patchGuests } from './standup-call-guest-tiles.js';
 import { createMeetingHeader } from './standup-call-meeting-header.js';
 import { createInviteTile, createYouTile, patchYouTile } from './standup-call-you-tile.js';
-import { inJoinOrder, longestWaiting } from './standup-call-meeting-text.js';
+import { columnsFor, inJoinOrder, longestWaiting } from './standup-call-meeting-text.js';
 import { flash, join, leave } from './standup-call-tile-motion.js';
-import { still } from './order-rail-docket-motion.js';
+import { still } from '../ui/reduced-motion.js';
 import { createSharedScreen } from './standup-call-shared-screen.js';
-
-// Tiles per row by the number of tiles (you and Invite included): a video call fills its rows.
-const columnsFor = (tiles) => (tiles <= 4 ? Math.max(tiles, 1) : tiles <= 6 ? 3 : tiles <= 16 ? 4 : 5);
+import { createFocusHeir } from './standup-call-focus-heir.js';
 
 /**
  * @param {{world: import('../worlds/world-pack-contract.js').BoardWorldPack, handlers: {onOpen: Function, onClose: Function, onSummon: Function, onHover: Function}}} options
@@ -56,7 +54,8 @@ export function createStandupCallBoard({ world, handlers }) {
   let selectedId = null; // the tile whose terminal is open
   let joined = false; // the first fill appears at once, later joins animate
 
-  const shared = createSharedScreen({ shell: document.getElementById('shell'), header, boardWords, tileOf: (id) => seats.get(id)?.tile });
+  const heir = createFocusHeir({ grid, turnPill: () => header.turnPill() });
+  const shared = createSharedScreen({ shell: document.getElementById('shell'), header, boardWords, tileOf: (id) => seats.get(id)?.tile, heirOf: (seat) => heir.find(seat) });
   const reveal = (seat) => seat?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: still() ? 'auto' : 'smooth' });
 
   grid.addEventListener('click', (event) => {
@@ -87,16 +86,15 @@ export function createStandupCallBoard({ world, handlers }) {
     board.style.setProperty('--call-cols', columnsFor(tiles));
   }
 
-  /** Seats the agents who joined, removes those who left, keeps join order. */
+  /** Seats the agents who joined, removes those who left, keeps join order. @returns {boolean} a seat was added */
   function reconcile() {
+    let added = false;
     const live = new Set(sessions.map((s) => s.id));
     for (const [id, { seat, tile }] of seats) {
       if (live.has(id)) continue;
       seats.delete(id);
-      if (seat.contains(document.activeElement)) { // keyboard focus must not fall to <body>
-        const neighbour = seat.nextElementSibling?.querySelector('button') || seat.previousElementSibling?.querySelector('button');
-        (neighbour ?? inviteTile).focus({ preventScroll: true });
-      }
+      heir.remember(seat); // while it is still in the grid, so "nearest" means something
+      if (seat.contains(document.activeElement)) heir.find(seat)?.focus({ preventScroll: true }); // keyboard focus must not fall to <body>
       tile.disabled = true;
       leave(seat);
     }
@@ -108,25 +106,32 @@ export function createStandupCallBoard({ world, handlers }) {
       const guests = createGuestStrip();
       seat.append(tile, guests);
       seats.set(session.id, { seat, tile, guests });
+      added = true;
       if (joined) join(seat);
     }
-    // Re-insert only when the order differs: moving a node would drop keyboard focus from it.
-    const wanted = inJoinOrder(sessions).map((s) => seats.get(s.id).seat);
-    const current = [...grid.querySelectorAll(':scope > .call-seat:not(.call-seat-invite):not(.is-leaving)')].slice(1); // after You
-    if (current.length !== wanted.length || wanted.some((seat, i) => current[i] !== seat)) {
-      const focused = grid.contains(document.activeElement) ? document.activeElement : null;
-      for (const seat of wanted) grid.insertBefore(seat, inviteSeat);
-      if (focused && !focused.matches(':focus')) focused.focus({ preventScroll: true });
+    // Insert only the seats that are out of place (walk the expected sibling, leaving seats skipped):
+    // moving a node restarts its CSS animations and drops keyboard focus from it.
+    const focused = grid.contains(document.activeElement) ? document.activeElement : null;
+    let expected = youSeat.nextElementSibling;
+    for (const { id } of inJoinOrder(sessions)) {
+      const { seat } = seats.get(id);
+      while (expected?.classList.contains('is-leaving')) expected = expected.nextElementSibling;
+      if (expected === seat) expected = seat.nextElementSibling;
+      else grid.insertBefore(seat, expected ?? inviteSeat);
     }
+    if (focused && !focused.matches(':focus')) focused.focus({ preventScroll: true });
+    return added;
   }
 
   setInterval(() => paint(), 30_000); // keep the elapsed times fresh
 
   return {
+    /** Every feed: who is here and their pose. The text waits for render() (the shell's 200 ms throttle), unless a new tile needs it. */
     sync(next) {
       sessions = next;
-      reconcile();
-      paint();
+      const added = reconcile();
+      if (added) paint();
+      else for (const session of sessions) markTile(seats.get(session.id).tile, session);
       joined = true;
       for (const { seat } of seats.values()) seat.classList.remove('is-new');
     },

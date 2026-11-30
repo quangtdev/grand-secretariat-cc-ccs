@@ -8,7 +8,7 @@ import { WORLDS } from '../src/worlds/world-registry.js';
 import { ICONS } from '../src/status-vocabulary.js';
 import standupCall from '../src/worlds/standup-call/standup-call-world-pack.js';
 
-const BOARD_KEYS = ['you', 'roleLead', 'roleGuest', 'roleYou', 'yourTurn', 'nobodyWaiting', 'updatesWaiting', 'inCall', 'sharing', 'stopSharing', 'emptyCall', 'moreGuests'];
+const BOARD_KEYS = ['you', 'roleLead', 'roleGuest', 'roleYou', 'yourTurn', 'nobodyWaiting', 'updatesWaiting', 'updateWaiting', 'waitingOnYou', 'inCall', 'sharing', 'stopSharing', 'emptyCall', 'moreGuests'];
 
 test('standup-call is a complete board world pack with a driver loader', () => {
   assert.equal(standupCall.kind, 'board');

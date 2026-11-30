@@ -77,6 +77,8 @@
 .call-tile:active { translate: 0 0; scale: 0.985; }
 .call-tile:disabled { cursor: default; translate: none; scale: none; }
 .call-tile[aria-current] { box-shadow: 0 0 0 3px var(--mist), 0 0 0 6px var(--bone); }
+/* The open tile's bone ring is 6px out: the keyboard ring sits clear of it, never on top. */
+.call-tile[aria-current]:focus-visible { outline-offset: 8px; }
 .call-tile[data-status="working"], .call-tile[data-status="starting"] { --edge: var(--ink-edge); }
 .call-tile[data-status="asking"] { --edge: var(--glaze); border-width: 3px; }
 .call-tile[data-status="done"] { --edge: var(--jade); }
@@ -97,21 +99,20 @@
   padding: 0.25rem 0.625rem 0.25rem 0.5rem;
   background: var(--call-pill);
   color: var(--call-ink);
-  backdrop-filter: blur(6px);
   transition: background-color 240ms var(--ease-out), color 240ms var(--ease-out);
 }
 .call-status-icon { display: inline-flex; }
 .call-status-label { overflow: hidden; text-overflow: ellipsis; }
 .call-status-time { flex: none; opacity: 0.8; font-variant-numeric: tabular-nums; }
 .call-tile[data-status="working"] .call-status, .call-tile[data-status="starting"] .call-status { background: var(--lacquer); box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.22); color: var(--bone); }
-.call-tile[data-status="asking"] .call-status { background: var(--glaze); color: var(--glaze-ink); font-weight: 600; backdrop-filter: none; }
-.call-tile[data-status="done"] .call-status { background: var(--jade); color: var(--jade-ink); backdrop-filter: none; }
-.call-tile[data-status="exited"] .call-status { background: var(--bone); color: oklch(0.45 0.16 28); font-weight: 600; backdrop-filter: none; }
+.call-tile[data-status="asking"] .call-status { background: var(--glaze); color: var(--glaze-ink); font-weight: 600; }
+.call-tile[data-status="done"] .call-status { background: var(--jade); color: var(--jade-ink); }
+.call-tile[data-status="exited"] .call-status { background: var(--bone); color: oklch(0.45 0.16 28); font-weight: 600; }
 
 /* The caption: name, role and ink pills, then the step or question in a translucent strip. */
 .call-caption { position: absolute; inset: auto 0 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 0 0 0.75rem 0.75rem; }
 .call-name-row { display: flex; align-items: center; gap: 0.375rem; padding: 0.5rem; min-width: 0; }
-.call-name-row .call-chip { padding: 0 0.625rem; line-height: 1.5rem; /* one height for every pill, so they share a line */ background: var(--call-pill); color: var(--call-ink); backdrop-filter: blur(6px); }
+.call-name-row .call-chip { padding: 0 0.625rem; line-height: 1.5rem; /* one height for every pill, so they share a line */ background: var(--call-pill); color: var(--call-ink); }
 .call-name { flex: 0 1 auto; min-width: 0; overflow: hidden; display: block; font-size: 0.8125rem; font-weight: 600; text-overflow: ellipsis; }
 .call-role { flex: none; color: var(--call-soft); }
 .call-ink { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; color: var(--call-soft); }
@@ -132,6 +133,14 @@
 .call-activity:empty { display: none; }
 /* A question is marked with a glaze edge. */
 .call-tile[data-status="asking"] .call-activity { border-left: 3px solid var(--glaze); padding-left: 0.5rem; color: var(--call-ink); font-weight: 500; }
+
+/* A lowered hand rests (DESIGN.md: glaze is reserved for what needs the user now): the neutral
+ * edge at the normal width, the neutral status pill (its icon stays), no glaze edge on the
+ * question. A deferred report rests the same way, without its jade edge. After the status rules
+ * above, so these win at equal specificity. */
+.call-tile[data-deferred] { --edge: var(--ink-line); border-width: 2px; }
+.call-tile[data-deferred] .call-status { background: var(--call-pill); box-shadow: none; color: var(--call-ink); font-weight: 500; }
+.call-tile[data-deferred] .call-activity { border-left: 0; padding-left: 0.625rem; color: var(--call-soft); font-weight: 400; }
 
 /* The petition keeps calling: a glaze ring breathes round the tile until the user answers. A
  * pseudo-element, so the focus ring still shows. It is the one loop that stays under the power

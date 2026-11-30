@@ -42,6 +42,27 @@ export function callStart(sessions) {
   return times.length ? Math.min(...times) : null;
 }
 
+/**
+ * A call clock that never runs backwards: the earliest start seen while the call lasts, so
+ * dismissing the oldest agent does not restart it. An empty call forgets it (the next call is new).
+ * @returns {(sessions: object[]) => number | null}
+ */
+export function createCallStartMemory() {
+  let earliest = null;
+  return (sessions) => {
+    if (sessions.length === 0) { earliest = null; return null; }
+    const start = callStart(sessions);
+    if (start !== null && (earliest === null || start < earliest)) earliest = start;
+    return earliest;
+  };
+}
+
+/** "3 updates waiting" / "1 update waiting": the board words are plain strings, the count picks one. */
+export const updatesLine = (count, boardWords) => `${count} ${count === 1 ? boardWords.updateWaiting : boardWords.updatesWaiting}`;
+
+/** Tiles per row by the number of tiles (you and Invite included): a video call fills its rows. */
+export const columnsFor = (tiles) => (tiles <= 4 ? Math.max(tiles, 1) : tiles <= 6 ? 3 : tiles <= 16 ? 4 : 5);
+
 const two = (n) => String(n).padStart(2, '0');
 
 /** "01:05:09", or "01:05" without seconds (power saver: the clock changes once a minute). */

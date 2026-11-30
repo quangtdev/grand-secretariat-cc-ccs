@@ -31,7 +31,7 @@ export function createYouTile(boardWords) {
 /** Counts who waits on you; the tile is disabled while there is nobody to open. */
 export function patchYouTile(tile, sessions, openable, boardWords) {
   const waiting = waitingCount(sessions);
-  setText(tile.querySelector('.call-activity'), waiting ? `${waiting} waiting on you` : boardWords.nobodyWaiting);
+  setText(tile.querySelector('.call-activity'), waiting ? `${waiting} ${boardWords.waitingOnYou}` : boardWords.nobodyWaiting);
   tile.disabled = !openable;
   tile.dataset.waiting = waiting ? 'true' : 'false';
 }

@@ -1,5 +1,6 @@
-// The text index.html carries before the app boots (the Huế court's words, so a slow load
-// still reads sensibly) is replaced here with the active world's words. Elements that the UI
+// index.html carries only neutral placeholders before the app boots (an empty title and hint,
+// generic labels), so a slow first load never shows another world's words; they are replaced here
+// with the active world's words. Elements that the UI
 // modules render themselves read `words` directly; this covers only the static markup.
 import { words } from '../worlds/world-vocabulary.js';
 

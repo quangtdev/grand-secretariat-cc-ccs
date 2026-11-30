@@ -97,3 +97,34 @@ test('each character module stays under 200 lines', () => {
     assert.ok(fs.readFileSync(new URL(file, dir), 'utf8').split('\n').length < 200, file);
   }
 });
+
+// No XML parser is in the repo (and none may be added), so this is a small well-formedness check:
+// every tag closes in order, attributes are quoted, no bare "<" or "&" in text. It catches what
+// would make a browser drop a character (SVG as an image is strict XML).
+function assertWellFormed(markup, label) {
+  const stack = [];
+  const tag = /<(\/?)([a-zA-Z][\w:-]*)((?:\s+[\w:-]+="[^"<]*")*)\s*(\/?)>/y;
+  let i = 0;
+  while (i < markup.length) {
+    if (markup[i] !== '<') {
+      assert.ok(!/[&]/.test(markup[i]) || /^&(amp|lt|gt|quot|apos|#\d+);/.test(markup.slice(i)), `${label}: bare & at ${i}`);
+      i += 1;
+      continue;
+    }
+    tag.lastIndex = i;
+    const m = tag.exec(markup);
+    assert.ok(m, `${label}: malformed tag at ${i}: ${markup.slice(i, i + 40)}`);
+    if (m[1]) assert.equal(stack.pop(), m[2], `${label}: unbalanced </${m[2]}> at ${i}`);
+    else if (!m[4]) stack.push(m[2]);
+    i = tag.lastIndex;
+  }
+  assert.deepEqual(stack, [], `${label}: unclosed tags`);
+}
+
+test('character markup is well-formed XML (tags nest, attributes quoted, no bare & or <)', () => {
+  for (const id of ids.slice(0, 60)) {
+    for (const small of [false, true]) assertWellFormed(characterSvg(appearanceOf(id), { small }), `${id}/${small}`);
+  }
+  assert.throws(() => assertWellFormed('<svg><g></svg>', 'sample'), /unbalanced/);
+  assert.throws(() => assertWellFormed('<svg width=4></svg>', 'sample'), /malformed/);
+});

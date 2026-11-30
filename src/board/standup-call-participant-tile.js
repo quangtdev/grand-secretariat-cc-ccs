@@ -39,23 +39,30 @@ export function createTile(session) {
   return tile;
 }
 
-/** Brings a tile up to date with its session. */
-export function patchTile(tile, session, boardWords) {
-  const status = statusOf(session);
+/** The cheap part of a patch, for every feed: pose, status and lowered hand (what the styles key on). */
+export function markTile(tile, session) {
   const pose = poseOf(session);
   if (tile.dataset.pose !== pose) tile.dataset.pose = pose;
-  if (tile.dataset.status !== session.status) {
-    tile.dataset.status = session.status;
-    part(tile, 'status-icon').innerHTML = ICONS[status.icon]; // a constant icon, never feed text
-  }
+  if (tile.dataset.status !== session.status) tile.dataset.status = session.status;
   if (session.deferred) tile.dataset.deferred = 'true'; else delete tile.dataset.deferred;
+}
+
+/** Brings a tile up to date with its session (text and all). */
+export function patchTile(tile, session, boardWords) {
+  const status = statusOf(session);
+  markTile(tile, session);
+  const icon = part(tile, 'status-icon');
+  if (icon.dataset.icon !== status.icon) {
+    icon.dataset.icon = status.icon;
+    icon.innerHTML = ICONS[status.icon]; // a constant icon, never feed text
+  }
 
   const statusWords = session.deferred ? `${words.deferredNote} · ${status.label}` : status.label;
   setText(part(tile, 'status-label'), statusWords);
   part(tile, 'status').title = statusWords; // the filmstrip shows the icon alone
   setText(part(tile, 'status-time'), formatElapsed(session.statusSince));
   setText(part(tile, 'name'), session.ticket ?? '');
-  const label = `${session.ticket ?? ''}, ${status.label}`;
+  const label = `${session.ticket ?? ''}, ${statusWords}`; // what the chip says, "Hand lowered" included
   if (tile.getAttribute('aria-label') !== label) tile.setAttribute('aria-label', label);
 
   const role = part(tile, 'role');
