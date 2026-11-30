@@ -71,6 +71,10 @@ Verified in source at `a505ed6`. Tokens only, no cost figures: the ccs profiles 
 - **Order rail world:** a sixth world that is a plain web board, no 3D (`src/board/`, `src/worlds/order-rail/`). Dockets in three stations (at the pass, on the line, standing by); a docket that changes station flies there and swings from its clip; new ones print in, dismissed ones are spiked; the petition ring breathes until answered.
 - **Stage drivers:** `main.js` no longer builds the court itself. It loads a `StageDriver` (`scene/court-stage-driver.js` or the board), so a world can replace the stage entirely. `main.js` went from 355 to 277 lines.
 
+## Done on `feat/standup-call-world`
+
+- **Standup call world, now the default:** a seventh world and the second board (`src/board/standup-call-*.js`, `src/worlds/standup-call/`, app name Sync Room). Every agent is a teammate on a dark video-call tile with a seeded SVG character in seven poses; a raised hand is the petition; sub-agents are guests; a header shows the oldest hand, the updates waiting and the call clock. Clicking a tile shares its terminal on the main stage (docked mode, windows wider than 1100px) and the call shrinks to a filmstrip. Board packs now name their driver (`loadBoard()`). `DEFAULT_WORLD` is `standup-call`: only users with no saved choice move; the globe button brings the Huế court back and remembers it.
+
 ## Deviations from the plan
 
 Decided during the build, or not built. None blocks use.

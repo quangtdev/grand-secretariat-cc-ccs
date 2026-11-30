@@ -99,5 +99,6 @@ Full specifications are in DESIGN.md, sections "Components" and "Do's and Don'ts
 | Throne hall details | `src/scene/throne-hall-details.js` |
 | Scene palette and layout | `src/scene/court-layout.js` |
 | Order rail board world (dockets, stations, motion) | `src/board/order-rail-board.js`, `src/board/order-rail-docket-card.js`, `src/board/order-rail-docket-motion.js`, `src/styles/order-rail-board.css` |
+| Standup call board world (tiles, header, characters, shared screen) | `src/board/standup-call-board.js`, `standup-call-participant-tile.js`, `standup-call-guest-tiles.js`, `standup-call-meeting-header.js`, `standup-call-you-tile.js`, `standup-call-shared-screen.js`, `standup-call-character-*.js`, `src/styles/standup-call-*.css`, `src/worlds/standup-call/` |
 | Frame rate tiers | `src/scene/render-cost-governor.js` |
 | Chip and toast placement | `src/ui/overhead-chips.js` |

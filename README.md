@@ -1,8 +1,8 @@
 # Grand Secretariat
 
-**Your Claude Code agents, at work in a royal court.**
+**Your Claude Code agents, at work in a royal court, or on a video call.**
 
-Grand Secretariat is a local web app that runs your Claude Code agents and shows each one as a scribe in a 3D court of Huế. You see at a glance who is working, who needs you and who is done, and you talk to any of them in its own terminal without leaving the page. No more "open a terminal, `cd` into the repo, type `claude`".
+Grand Secretariat is a local web app that runs your Claude Code agents and shows each one as a teammate on a video call (the default) or as a scribe in a 3D court of Huế. You see at a glance who is working, who needs you and who is done, and you talk to any of them in its own terminal without leaving the page. No more "open a terminal, `cd` into the repo, type `claude`".
 
 <p align="center">
   <a href="docs/media/grand-secretariat-promo-en.mp4">
@@ -14,6 +14,8 @@ Grand Secretariat is a local web app that runs your Claude Code agents and shows
 
 ## What you get
 
+The list below is told in the court of Huế, the original world. In the Standup call the same things happen on a call: every agent is a tile, a raised hand is a petition, an update is a done tile, and clicking a tile shares its terminal on the main stage.
+
 - **One figure per agent.** Each scribe is a real `claude` session in its own terminal, held by the server. Click a figure, its name chip or its row in the rail to open its live terminal in the dock.
 - **Who needs you, at a glance.** A scribe that asks a question runs to the throne and kneels with a yellow petition, with the question on it. One that finished its turn stands there with a jade tablet. The browser tab counts how many are waiting. Busy? Send it back to its desk from the dock: it sits there with a bubble over its head, still waiting, until you call it to the throne again.
 - **Summon with the drum.** Strike the drum pavilion, pick a repository (or any folder), name the ticket, give a first order. Start a new conversation, continue the last one, or resume an old one.
@@ -24,13 +26,14 @@ Grand Secretariat is a local web app that runs your Claude Code agents and shows
 - **Survives restarts.** Stop the server and start it again: each scribe comes back in its place and resumes its conversation.
 - **Light on your machine.** The court redraws only as often as something moves, and goes still while you type. A power saver mode turns off the background life.
 
-## Six worlds
+## Seven worlds
 
-Pick one from the globe button at the foot of the rail:
+The app opens on the Standup call. Pick another from the globe button at the foot of the rail; the choice is remembered:
 
 | World | Agents are | Sub-agents are |
 |---|---|---|
-| **Huế court** (default, 3D) | scribes at their desks | soldiers |
+| **Standup call** (default, web board, no 3D) | teammates on camera, one tile each; a raised hand when one needs you | guests who dropped in |
+| **Huế court** (3D) | scribes at their desks | soldiers |
 | **Huế court (pixel 2D)** | the same court in isometric pixel art | soldiers |
 | **Zoo** | cartoon animals at their feeding troughs | cubs |
 | **Modern office** | employees at glass-walled desks | contractors with laptops |

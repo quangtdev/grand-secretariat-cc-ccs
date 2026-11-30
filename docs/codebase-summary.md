@@ -82,16 +82,18 @@ A world is the look of one court: lights, buildings, costumes, figure bodies and
 | File | Role | LOC |
 |---|---|---|
 | `world-pack-contract.js` | Typedefs for `WorldPack`, `WorldEnvironment`, the two camera specs, the body interfaces and the stage. `assertWorldPack()` (checked in dev at boot, names every missing member) and `assertWorldStage()` (every boot) | 195 |
-| `world-registry.js` | `WORLDS` (id, label, description, lazy `load`), `DEFAULT_WORLD = 'hue-court'`. `selectedWorldId()` reads `?world=`, then the saved choice; `chooseWorld()`, `forgetWorld()`, `resetToDefaultWorld()`; `loadWorld()` falls back to the default when a non-default pack fails to import | 91 |
+| `world-registry.js` | `WORLDS` (id, label, description, lazy `load`), `DEFAULT_WORLD = 'standup-call'`. `selectedWorldId()` reads `?world=`, then the saved choice; `chooseWorld()`, `forgetWorld()`, `resetToDefaultWorld()`; `loadWorld()` falls back to the default when a non-default pack fails to import | 91 |
 | `zoo/*` (26 files, under 200 lines each) | The Zoo world: `zoo-world-pack.js` (environment, palette, bodies), `zoo-stage.js` (lawn, paths, fence, lookout hut on the dais, entrance arch and ticket booth as the summon target, duck pond, trees), ambient life with `settle` (ducks, butterflies, balloons, birds), animal bodies (`zoo-animal-body-factory.js` + three `zoo-species-*.js`, painted faces, sign and medal props, cubs) on the shared humanoid pose maths, keepers, feeding trough, thrown treat, synthesized audio (`zoo-instruments.js`, `zoo-audio-cues.js`, `zoo-ambience.js`) and vocabulary; ink gauge: a feed bucket whose grain sinks (`zoo-feed-bucket-gauge.js`) | 1,689 |
 | `office/*` (25 files, under 200 lines each) | The Modern office world: `office-world-pack.js` (environment without shadows, palette, bodies), `office-stage.js` (floor and glass window walls, the manager's glass corner office with east steps, reception desk and elevator doors as the summon target, coffee counter, lounge, water cooler, skyline and clouds), ambient life with `settle` through `office-ambient-gate.js` (clouds, swaying plants, fans, cooler bubbles, dust motes, notification pings), people from one builder (`office-person-parts.js`: employee with an own chair and held ticket and laptop, manager, contractor, movers) on the shared humanoid pose maths, desk with sticky notes, paper plane, synthesized audio (`office-instruments.js`, `office-audio-cues.js`, `office-ambience.js`) and vocabulary; ink gauge: a level strip on the desk (`office-context-gauge.js`) | 1,570 |
 | `space-station/*` (20 files, under 200 lines each) | The Space station world: `space-station-world-pack.js` (environment, palette, bodies), `space-station-stage.js` (deck, command bridge on the dais, teleporter pad as the summon target, star-map table, airlock, beacon), ambient life with `settle` (starfield dome and planet, floor light strips, status lights, shuttle, holo globe), crew bodies (`space-station-crew-body.js`) on the shared humanoid pose maths, captain, hover and cargo drones (own `animate`), console with holo panels, data packet, synthesized audio (`space-station-instruments.js`, `space-station-audio-cues.js`, `space-station-ambience.js`) and vocabulary; ink gauge: a fuel cell tube (`space-station-fuel-cell-gauge.js`) | 1,454 |
+| `standup-call/standup-call-world-pack.js` | The Standup call (Sync Room), the default world, `kind: 'board'`: office instruments rescored for a call (join chime, hand-raised ping, message whoosh), `loadBoard()` naming `board/standup-call-board.js` | 29 |
+| `standup-call/standup-call-vocabulary.js` | Call words (teammate, guest, Hand raised, Has an update, Meeting notes) and the board's own words (header, role pills, "Sharing screen") | 93 |
 | `order-rail/*` (2 files) | The Order rail board world (`kind: 'board'`): `order-rail-world-pack.js` (office instruments rescored: pass bell, ticket stamp) and `order-rail-vocabulary.js` (kitchen words + the board's station words) | 109 |
 | `world-vocabulary.js` | `words`: the shell's words for the active world, installed once by `main.js`; UI modules read its fields when they render | 19 |
 | `world-audio-and-vocabulary-contract.js` | What a pack supplies for sound (`audio`) and words (`vocabulary`, including the ink and annals words), and the dev-time check of both | 82 |
 | `hue-court/hue-court-audio.js` | The Huế court's sound in the pack's `audio` shape: instruments, hall reverb, one score per cue, background music, typing whisper | 62 |
 | `hue-pixel/hue-pixel-desk-layout.js` | The pixel court's own desk slots, spaced so neighbours do not stack on screen in the isometric view | 15 |
-| `hue-court/hue-court-world-pack.js` | The default world: the 3D Huế court's environment (haze, lights, shadows, perspective camera), palette and body factories | 48 |
+| `hue-court/hue-court-world-pack.js` | The original 3D world: the Huế court's environment (haze, lights, shadows, perspective camera), palette and body factories | 48 |
 | `hue-court/hue-court-stage.js` | The 3D stage: throne hall, yard, drum pavilion, gardens, river, sky (calls the scene builders in `src/scene/`) | 42 |
 | `hue-court/hue-agent-body.js` | The scribe's costume: mandarin cap, dyed robe, brush, scroll and tablet; `buildHueAgentBody()` | 84 |
 | `hue-court/hue-ruler-body.js` | The king's costume: yellow bào with clouds, dragon, red hem, crown, beard; `buildHueRulerBody()` | 83 |
@@ -113,7 +115,19 @@ A world is the look of one court: lights, buildings, costumes, figure bodies and
 
 | File | Role | LOC |
 |---|---|---|
-| `order-rail-board.js` | `createOrderRailBoard()`: the board world's `StageDriver`; stations, docket placement and FLIP, focus kept on re-insert and handed on when a focused docket leaves, station heads (count, oldest wait) | 193 |
+| `standup-call-board.js` | `createStandupCallBoard()`: the default board world's `StageDriver`; the call grid (You, one tile per agent in join order, Invite), tiles kept per agent and patched in place, `focus`/`release` hand the shared screen on | 159 |
+| `standup-call-participant-tile.js` | One participant tile: a real button, name, role, ticket, context and guest-count pills, status chip, caption strip with the step or question; text only through `textContent` | 82 |
+| `standup-call-guest-tiles.js` | Guests (sub-agents) under their lead: up to four mini tiles, then "+N more"; reconciled by sub-agent id | 71 |
+| `standup-call-meeting-header.js` | Meeting header: app name, "your turn" pill with the oldest raised hand, updates waiting, in-call count, call clock (paused while hidden, hh:mm every 15 s under the power saver) | 90 |
+| `standup-call-meeting-text.js` | Pure numbers and words of the header and You tile (who waits, the longest wait) | 56 |
+| `standup-call-you-tile.js` | The You tile (waiting count, opens the longest wait) and the Invite tile (starts a new agent) | 48 |
+| `standup-call-shared-screen.js` | Shared screen: keeps `.is-sharing-screen` on `#shell`, the presenter's "Sharing screen" chip and the header line; the re-grid itself is CSS | 60 |
+| `standup-call-tile-motion.js` | WAAPI motion: join and leave (fade and scale), sent-message flash and laptop ping; crossfades under reduced motion | 32 |
+| `standup-call-seeded-appearance.js` | One id always draws the same person in the same room: body colour, hair, head shape, accessory, backdrop; avoids the status hues | 97 |
+| `standup-call-character-svg.js` | Assembles the SVG character once per agent with every pose inside it | 47 |
+| `standup-call-character-expressions.js` | The seven poses (`POSES`, `poseOf()`: starting, idle, working, asking, parked, done, exited) and the faces | 58 |
+| `standup-call-character-head.js`, `-limbs.js`, `-props.js`, `-rooms.js` | Head and headgear; arms and hands per pose family; chair, desk, laptop, mug, bubbles, camera-off badge; six room backdrops | 81, 39, 60, 82 |
+| `order-rail-board.js` | `createOrderRailBoard()`: the order rail board world's `StageDriver`; stations, docket placement and FLIP, focus kept on re-insert and handed on when a focused docket leaves, station heads (count, oldest wait) | 193 |
 | `order-rail-docket-card.js` | One docket: markup, in-place patching (status band, step, order, prep cooks, context gauge), the per-agent dye of its clip | 110 |
 | `order-rail-docket-motion.js` | WAAPI motion: station-to-station flight by a clone plus the landing swing, print, spike, step roll, order stamp; `still()` for reduced motion | 129 |
 
@@ -206,7 +220,11 @@ The sounds and music are the Huế court's own. A new world reuses them (see [co
 |---|---|---|
 | `court-shell.css` | `:root` tokens, three-column shell, rail (19rem), roster rows with step line, chips, toast (ink material, petition question), petition animation, toast dots, sound toggles and rail-foot buttons, reduced-motion and 820 px rules | 360 |
 | `court-dock.css` | Dock: tab strip, header, activity strip (asking strip is glaze), form controls, segments, terminal well, the annals panel (`.annals-*`), 1100 px rule. The `.status-pill` rules are no longer used by the markup | 294 |
-| `world-themes.css` | Per-world shell colours: one block per world that sets its own rail and ink tokens over `court-shell.css`'s `:root`; the Huế worlds have none | 83 |
+| `world-themes.css` | Per-world shell colours: one block per world that sets its own rail and ink tokens over `court-shell.css`'s `:root`; the Huế worlds have none, the Standup call has a dark one | 83 |
+| `standup-call-board.css` | The Standup call board: dark call-stage tokens, 4:3 camera tiles with name and role pills and the caption strip, status chips, the raised-hand ring, filmstrip tiles (imports the header and guests file) | 183 |
+| `standup-call-header-and-guests.css` | Meeting header and the guest strip | 68 |
+| `standup-call-characters.css` | Pose visibility and the few cheap loops (blink, sway, typing, cursor); calm under the power saver and reduced motion | 72 |
+| `standup-call-shared-screen.css` | Shared screen: re-places the existing dock on the main stage and the call as a filmstrip, docked mode and windows wider than 1100px only | 74 |
 | `order-rail-board.css` | The Order rail board: paper/steel tokens, stations with a graphite rail, dockets (clip, status band, tear line, gauge), the petition ring (`::after`), the ticket slot, stacking under a 44rem stage (container query) | 230 |
 
 Fonts are imported in `src/main.js` from `@fontsource` packages (Be Vietnam Pro 400, 500, 600; JetBrains Mono 400, 700).
@@ -231,7 +249,10 @@ Fonts are imported in `src/main.js` from `@fontsource` packages (Be Vietnam Pro 
 | File | Covers | LOC |
 |---|---|---|
 | `deferred-petitions.test.js` | Only asking/done can be deferred; a deferral lasts one wait; calling up again restores the throne | 33 |
-| `order-rail-board-world.test.js` | The board pack passes `assertWorldPack`; missing vocabulary, board words or an unknown `kind` are refused; `index.html`'s pre-paint id list matches `WORLDS` | 32 |
+| `order-rail-board-world.test.js` | The board pack passes `assertWorldPack`; missing vocabulary, a missing `loadBoard`, empty board words or an unknown `kind` are refused; `index.html`'s pre-paint id list matches `WORLDS` and its `fallback` is `DEFAULT_WORLD` | 33 |
+| `standup-call-world-pack.test.js` | The pack passes `assertWorldPack`, names its driver, brings every board word; registered first; its icons are valid | 38 |
+| `standup-call-characters.test.js` | Seeded looks are stable and varied, pose mapping, safe SVG markup | 99 |
+| `standup-call-meeting-text.test.js` | Header numbers and the You tile's pick | 62 |
 | `ink-left-steps.test.js` | `inkLeftSteps()`: no reading is full, 100 - pct in 5 % steps, clamping, no churn within a step | 26 |
 | `ink-level-text.test.js` | `inkText()`, `inkDetail()`, `formatTokens()` | 30 |
 | `transcript-usage-parse.test.js` | Context and totals per message id, ignored lines, compaction, partial lines, the 1M latch and the env override | 60 |

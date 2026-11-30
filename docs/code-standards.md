@@ -148,7 +148,7 @@ The app stays open for hours beside an editor. These rules keep the court cheap 
 
 ## How to add a world
 
-A world is a folder under `src/worlds/` with one default export. `hue-court/` is the 3D example and `hue-pixel/` the 2D one. Architecture and the boot flow are in [system-architecture.md](./system-architecture.md#world-packs-and-boot).
+A world is a folder under `src/worlds/` with one default export. `hue-court/` is the 3D example, `hue-pixel/` the 2D one, and `standup-call/` and `order-rail/` are board packs (no scene; they name their driver with `loadBoard()`). Architecture and the boot flow are in [system-architecture.md](./system-architecture.md#world-packs-and-boot).
 
 1. **Create the folder** `src/worlds/<id>/` (kebab-case id). Name each file by its role, as `hue-pixel-stage.js` and `hue-pixel-ambient.js` are, and keep each under 200 lines.
 2. **Export the pack** from `src/worlds/<id>/<id>-world-pack.js` with `export default world`, typed `@type {import('../world-pack-contract.js').WorldPack}`. Its `vocabulary` must include the ink words (`inkWord`, `inkLowWord`, `inkLabel`) and the annals words (`annalsTitle`, `annalsTip`, `annalsLead`, `annalsEmpty`) besides the rest; `checkAudioAndVocabulary()` names each one that is missing. It supplies `id`, `label`, `environment`, `palette`, `audio`, `vocabulary`, `buildStage` and the six `bodies` factories.
