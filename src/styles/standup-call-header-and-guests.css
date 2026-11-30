@@ -1,0 +1,67 @@
+/* The meeting header and the guest strip of the standup call board (imported by standup-call-board.css). */
+
+.call-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 1.5rem;
+  border-bottom: 1px solid var(--call-line);
+  background: oklch(1 0 0 / 0.6);
+}
+.is-rail-collapsed .call-header { padding-left: 4rem; } /* the stage's "show roster" button sits at top-left */
+.call-mark { flex: none; color: var(--lacquer); }
+.call-app { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+
+/* The your-turn pill: the loudest thing in the header, and only while a hand is up. */
+.call-turn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 0.375rem 0.75rem 0.375rem 0.625rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--glaze);
+  color: var(--glaze-ink);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out);
+}
+.call-turn:hover { background: var(--glaze-bright); }
+.call-turn-icon { display: inline-flex; }
+.call-turn-lead { flex: none; font-weight: 600; }
+.call-turn-lead::after { content: ' · '; font-weight: 400; }
+.call-turn-question { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.call-turn-more { flex: none; padding: 0 0.4375rem; border-radius: 999px; background: var(--glaze-ink); color: var(--glaze); font-size: 0.75rem; font-weight: 600; line-height: 1.5; }
+.call-updates { color: var(--call-dim); font-size: 0.8125rem; white-space: nowrap; }
+
+.call-meta { display: inline-flex; align-items: center; gap: 0.875rem; margin-left: auto; color: var(--call-dim); font-size: 0.8125rem; white-space: nowrap; }
+.call-clock { min-width: 4.25rem; padding: 0.125rem 0.5rem; border-radius: 999px; background: var(--call-ink); color: var(--bone); font-size: 0.75rem; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Guests: mini tiles under their lead, one line each. They have no terminal, so they are not buttons. */
+.call-guests { display: grid; gap: 0.25rem; margin: 0 0.25rem; }
+.call-guest {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.1875rem 0.625rem 0.1875rem 0.1875rem;
+  border-radius: 999px;
+  background: var(--call-tile);
+  box-shadow: 0 0 0 1px var(--call-line);
+  font-size: 0.75rem;
+}
+.call-guest-face { flex: none; width: 2rem; height: 2rem; overflow: hidden; border-radius: 50%; background: var(--call-tile-dim); }
+.call-guest-text { display: flex; align-items: center; gap: 0.375rem; min-width: 0; }
+.call-guest-role { flex: none; padding: 0 0.4375rem; background: var(--call-tile-dim); box-shadow: inset 0 0 0 1px var(--call-line); color: var(--call-dim); }
+.call-guest-task { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.call-guests-more { padding: 0 0.75rem; color: var(--call-dim); font-size: 0.75rem; }
+
+/* A narrow stage: the header keeps its mark, the pill and the clock. */
+@container stage (max-width: 40rem) {
+  .call-header { gap: 0.5rem; padding-inline: 1rem; }
+  .call-app, .call-updates { display: none; }
+  .call-grid { padding-inline: 1rem; }
+}

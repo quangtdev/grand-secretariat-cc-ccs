@@ -1,0 +1,71 @@
+// One participant tile: the card of one agent in the call grid. A real <button>, so every agent is
+// reachable by keyboard and screen reader. Built once per agent (the SVG character too) and
+// patched in place on every render. Feed text (ticket, repo, activity, question) only ever goes
+// in through textContent / title; the markup below is constants.
+import { words } from '../worlds/world-vocabulary.js';
+import { stepLine } from '../ui/activity-text.js';
+import { inkDetail, inkText } from '../ui/ink-level-text.js';
+import { ICONS, formatElapsed, statusOf } from '../status-vocabulary.js';
+import { appearanceOf } from './standup-call-seeded-appearance.js';
+import { characterElement } from './standup-call-character-svg.js';
+import { poseOf } from './standup-call-character-expressions.js';
+import { roleOf } from './standup-call-meeting-text.js';
+
+const part = (tile, name) => tile.querySelector(`.call-${name}`);
+
+/** Sets text only when it changed (keeps the DOM quiet and text selection intact). */
+export function setText(element, text) {
+  if (element.textContent !== text) element.textContent = text;
+}
+
+/** @returns {HTMLButtonElement} an empty tile for this agent; fill it with patchTile */
+export function createTile(session) {
+  const tile = document.createElement('button');
+  tile.type = 'button';
+  tile.className = 'call-tile';
+  tile.dataset.id = session.id;
+  tile.innerHTML = `
+    <span class="call-picture">
+      <span class="call-chip call-status"><span class="call-status-icon"></span><span class="call-status-label"></span><span class="call-status-time"></span></span>
+    </span>
+    <span class="call-caption">
+      <span class="call-name-row"><span class="call-name"></span><span class="call-chip call-role"></span></span>
+      <span class="call-activity"></span>
+      <span class="call-chip call-ink"></span>
+    </span>`;
+  part(tile, 'picture').prepend(characterElement(appearanceOf(session.id)));
+  return tile;
+}
+
+/** Brings a tile up to date with its session. */
+export function patchTile(tile, session, boardWords) {
+  const status = statusOf(session);
+  const pose = poseOf(session);
+  if (tile.dataset.pose !== pose) tile.dataset.pose = pose;
+  if (tile.dataset.status !== session.status) {
+    tile.dataset.status = session.status;
+    part(tile, 'status-icon').innerHTML = ICONS[status.icon]; // a constant icon, never feed text
+  }
+  if (session.deferred) tile.dataset.deferred = 'true'; else delete tile.dataset.deferred;
+
+  setText(part(tile, 'status-label'), session.deferred ? `${words.deferredNote} · ${status.label}` : status.label);
+  setText(part(tile, 'status-time'), formatElapsed(session.statusSince));
+  setText(part(tile, 'name'), session.ticket ?? '');
+  const label = `${session.ticket ?? ''}, ${status.label}`;
+  if (tile.getAttribute('aria-label') !== label) tile.setAttribute('aria-label', label);
+
+  const role = part(tile, 'role');
+  const lead = roleOf(session) === 'lead';
+  role.hidden = !lead;
+  if (lead) setText(role, boardWords.roleLead);
+
+  setText(part(tile, 'activity'), stepLine(session));
+
+  const ink = part(tile, 'ink');
+  const inkLine = inkText(session.ink, words);
+  ink.hidden = !inkLine;
+  setText(ink, inkLine);
+
+  const hint = [[session.repoName, session.profile].filter(Boolean).join(' · '), stepLine(session), inkDetail(session.ink, words)].filter(Boolean).join('\n');
+  if (tile.title !== hint) tile.title = hint;
+}
