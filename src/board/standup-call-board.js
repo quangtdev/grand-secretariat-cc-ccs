@@ -15,6 +15,7 @@ import { flash, join, leave } from './standup-call-tile-motion.js';
 import { still } from '../ui/reduced-motion.js';
 import { createSharedScreen } from './standup-call-shared-screen.js';
 import { createFocusHeir } from './standup-call-focus-heir.js';
+import { watchCallView } from './standup-call-layout-observer.js';
 
 /**
  * @param {{world: import('../worlds/world-pack-contract.js').BoardWorldPack, handlers: {onOpen: Function, onClose: Function, onSummon: Function, onHover: Function}}} options
@@ -55,7 +56,9 @@ export function createStandupCallBoard({ world, handlers }) {
   let joined = false; // the first fill appears at once, later joins animate
 
   const heir = createFocusHeir({ grid, turnPill: () => header.turnPill() });
-  const shared = createSharedScreen({ shell: document.getElementById('shell'), header, boardWords, tileOf: (id) => seats.get(id)?.tile, heirOf: (seat) => heir.find(seat) });
+  const shell = document.getElementById('shell');
+  watchCallView({ shell, rail: shell.querySelector(':scope > .rail') }); // #shell[data-call-view]: grid | film-*, from the main area
+  const shared = createSharedScreen({ shell, header, boardWords, tileOf: (id) => seats.get(id)?.tile, heirOf: (seat) => heir.find(seat) });
   const reveal = (seat) => seat?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: still() ? 'auto' : 'smooth' });
 
   grid.addEventListener('click', (event) => {
