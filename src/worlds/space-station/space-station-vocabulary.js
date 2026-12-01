@@ -67,6 +67,10 @@ export const spaceStationVocabulary = {
   markQuiet: 'no telemetry',
   markRepeat: 'orbit loop',
   markFailures: 'faults',
+  recapCopy: 'Copy as Markdown', // the recap buttons (ui/session-recap-markdown.js); the Markdown itself is plain English
+  recapCopyDay: 'Copy the mission log',
+  recapCopied: 'Copied',
+  recapEmpty: 'Nothing recorded for this crew member today.',
   annalsTitle: "Mission log", // panel name, rail book button and tooltip
   annalsTip: "Mission log: what every crew member did, day by day",
   annalsLead: "What every crew member was tasked with, changed and committed on this day, stood-down ones included.",

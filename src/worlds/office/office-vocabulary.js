@@ -67,6 +67,10 @@ export const officeVocabulary = {
   markQuiet: 'gone quiet',
   markRepeat: 'repeating',
   markFailures: 'failed',
+  recapCopy: 'Copy as Markdown', // the recap buttons (ui/session-recap-markdown.js); the Markdown itself is plain English
+  recapCopyDay: 'Copy the daily log',
+  recapCopied: 'Copied',
+  recapEmpty: 'Nothing recorded for this employee today.',
   annalsTitle: "Daily log", // panel name, rail book button and tooltip
   annalsTip: "Daily log: what every employee did, day by day",
   annalsLead: "What every employee was asked, changed and committed on this day, those let go included.",

@@ -67,6 +67,10 @@ export const zooVocabulary = {
   markQuiet: 'dozing?',
   markRepeat: 'pacing',
   markFailures: 'stumbles',
+  recapCopy: 'Copy as Markdown', // the recap buttons (ui/session-recap-markdown.js); the Markdown itself is plain English
+  recapCopyDay: "Copy the keeper's diary",
+  recapCopied: 'Copied',
+  recapEmpty: 'Nothing recorded for this animal today.',
   annalsTitle: "Keeper's diary", // panel name, rail book button and tooltip
   annalsTip: "Keeper's diary: what every animal did, day by day",
   annalsLead: "What every animal was asked, changed and committed on this day, released ones included.",

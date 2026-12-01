@@ -9,6 +9,7 @@ import { ICONS, escapeHtml, tailOfPath } from '../status-vocabulary.js';
 import { dockModeToggleHtml } from './dock-popup-or-docked-presentation.js';
 import { DockActivityStrip } from './dock-activity-strip.js';
 import { DockHealthMarks } from './dock-health-marks.js';
+import { wireDockRecap } from './dock-recap-button.js';
 import { DockAgentTabs } from './dock-agent-tabs.js';
 import { enableTerminalTouchScroll } from './terminal-touch-scroll.js';
 import { canDefer } from './deferred-petitions.js';
@@ -76,6 +77,7 @@ export class TerminalPanel {
           <p class="dock-meta" id="dock-meta"></p>
           <div class="dock-health" id="dock-health" hidden></div>
         </div>
+        <button type="button" class="button button-icon" id="dock-recap">${ICONS.copy}</button>
         <button type="button" class="button button-quiet" id="dock-defer" hidden></button>
         <button type="button" class="button button-quiet" id="dock-dismiss">${ICONS.leave}<span>${words.dismiss}</span></button>
         ${dockModeToggleHtml()}
@@ -86,6 +88,7 @@ export class TerminalPanel {
       <p class="dock-note" id="dock-note" role="status"></p>`;
     this.note = this.dock.querySelector('#dock-note');
     this.dock.querySelector('#dock-close').addEventListener('click', this.onClose);
+    wireDockRecap(this.dock.querySelector('#dock-recap'), () => this.session, () => this.note);
     this.#wireDismiss(this.dock.querySelector('#dock-dismiss'));
     this.dock.querySelector('#dock-defer').addEventListener('click', () => {
       if (this.session) this.onDefer(this.session.id, !this.session.deferred);

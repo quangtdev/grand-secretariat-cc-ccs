@@ -1,4 +1,4 @@
-// Every world pack words the health marks (and, from phase 4, the recap buttons); no label may
+// Every world pack words the health marks and the recap buttons; no label may
 // double as one of that world's status labels, or a mark would read as a status.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,5 +24,13 @@ for (const [name, vocabulary] of Object.entries(PACKS)) {
       assert.ok(!seen.has(word), `${key} is unique`);
       seen.add(word);
     }
+  });
+}
+
+for (const [name, vocabulary] of Object.entries(PACKS)) {
+  test(`${name}: recap words exist and name this world's agent`, () => {
+    for (const key of ['recapCopy', 'recapCopyDay', 'recapCopied', 'recapEmpty']) assert.ok(typeof vocabulary[key] === 'string' && vocabulary[key].trim(), key);
+    assert.match(vocabulary.recapEmpty, new RegExp(vocabulary.agent.one));
+    assert.equal(vocabulary.recapCopy, 'Copy as Markdown');
   });
 }

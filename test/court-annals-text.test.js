@@ -15,6 +15,12 @@ test('annalsCounts leaves zero parts out and pluralises', () => {
   assert.equal(annalsCounts({ orderCount: 1, fileCount: 0, commitCount: 0, waitedMs: { asking: 0, done: 0 }, tokens: { input: 0, output: 0 } }), '1 order');
 });
 
+test('annalsCounts adds tool calls, failures and sub-agents when the day has them', () => {
+  const day = { orderCount: 2, toolCount: 142, failCount: 4, soldierCount: 2, waitedMs: { asking: 0, done: 0 }, tokens: { input: 0, output: 0 } };
+  assert.equal(annalsCounts(day), '2 orders · 142 tool calls (4 failed) · 2 sub-agents');
+  assert.equal(annalsCounts({ ...day, failCount: 0, soldierCount: 0 }), '2 orders · 142 tool calls');
+});
+
 test('dayLabel', () => {
   assert.match(dayLabel('2026-11-14', '2026-11-14'), /^Today · Sat 14 Nov$/);
   assert.match(dayLabel('2026-11-13', '2026-11-14'), /^Yesterday · Fri 13 Nov$/);

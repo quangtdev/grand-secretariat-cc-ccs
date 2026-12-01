@@ -1,0 +1,32 @@
+/*
+ * Session recap (ui/session-recap-markdown.js): the copy button inside an opened annals entry, the
+ * hidden status line that announces "Copied", and the dialog that shows the text when the browser
+ * refuses the clipboard. The dock's own copy button and the annals day button are `.button-icon`
+ * (already 44px under a coarse pointer). No width queries: the dialog sizes itself with min().
+ */
+.annals-copy { margin: 0.25rem 0.75rem 0.75rem; }
+.annals-copy .icon { width: 14px; height: 14px; }
+
+/* Announced by screen readers (role="status"), never shown: the button's own label says "Copied". */
+.recap-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.recap-dialog {
+  width: min(42rem, calc(100vw - 2rem));
+  padding: 1rem 1.125rem 1.125rem;
+  border: 1px solid var(--ink-edge); border-radius: 0.5rem;
+  background: var(--ink-raise); color: var(--bone);
+}
+.recap-dialog::backdrop { background: oklch(0.1 0.01 40 / 0.6); }
+.recap-dialog h2 { margin-bottom: 0.625rem; font-size: 0.9375rem; font-weight: 600; }
+.recap-dialog-text {
+  display: block; width: 100%; height: min(18rem, 50vh); margin-bottom: 0.75rem; padding: 0.625rem;
+  resize: vertical; border: 1px solid var(--ink-line); border-radius: 0.375rem;
+  background: var(--ink); color: var(--bone);
+  font: 0.8125rem/1.5 "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Phones (the compact dock header, 480px = shell.compactDockHeaderAtOrBelow): the name's row has room
+ * for the copy button at its end, so the row of buttons below keeps fitting one line. */
+@media (max-width: 480px) {
+  .dock-title { flex-basis: calc(100% - 3.25rem); }
+}

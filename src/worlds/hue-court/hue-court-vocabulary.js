@@ -73,6 +73,10 @@ export const hueCourtVocabulary = {
   markQuiet: 'silent',
   markRepeat: 'same step again',
   markFailures: 'failed',
+  recapCopy: 'Copy as Markdown', // the recap buttons (ui/session-recap-markdown.js); the Markdown itself is plain English
+  recapCopyDay: "Copy the day's annals",
+  recapCopied: 'Copied',
+  recapEmpty: 'Nothing recorded for this scribe today.',
   annalsTitle: "Annals", // panel name, rail book button and tooltip
   annalsTip: "Annals: the court's chronicle, day by day",
   annalsLead: "What every scribe was ordered, wrote and committed on this day, dismissed ones included.",

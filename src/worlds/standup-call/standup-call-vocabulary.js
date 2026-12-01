@@ -67,6 +67,10 @@ export const standupCallVocabulary = {
   markQuiet: 'frozen?',
   markRepeat: 'on repeat',
   markFailures: 'failed',
+  recapCopy: 'Copy as Markdown', // the recap buttons (ui/session-recap-markdown.js); the Markdown itself is plain English
+  recapCopyDay: "Copy today's notes",
+  recapCopied: 'Copied',
+  recapEmpty: 'Nothing recorded for this teammate today.',
   annalsTitle: 'Meeting notes',
   annalsTip: 'Meeting notes: what every teammate did, day by day',
   annalsLead: 'What every teammate was asked, changed and committed on this day, those who left included.',

@@ -67,6 +67,10 @@ export const orderRailVocabulary = {
   markQuiet: 'gone quiet',
   markRepeat: 'refiring',
   markFailures: 'sent back',
+  recapCopy: 'Copy as Markdown', // the recap buttons (ui/session-recap-markdown.js); the Markdown itself is plain English
+  recapCopyDay: 'Copy the service log',
+  recapCopied: 'Copied',
+  recapEmpty: 'Nothing recorded for this cook today.',
   annalsTitle: 'Service log',
   annalsTip: 'Service log: what every cook did, day by day',
   annalsLead: 'What every cook was asked, changed and committed on this day, those sent home included.',
