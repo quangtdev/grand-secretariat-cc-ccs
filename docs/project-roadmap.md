@@ -21,6 +21,7 @@ Last updated: 2026-12-01. No dates or milestones are committed in this repositor
 | 14. Ink on the stage (P21b) | An ink gauge on every world's workplace: inkstone pool, pixel ink pot, office level strip, feed bucket, fuel cell; engine quantises to 5 % (`src/scene/ink-left-steps.js`), calls `setInk` only on change. Plan: `plans/261114-1414-ink-on-stage/` | Done on `feat/ink-on-stage`; not in master |
 | 13. Ink level and court annals (P21, P22) | Per-scribe context % and tokens from its transcript; a per-day chronicle of every scribe with a dock panel; hook intake moved to its own module; `npm test` for the pure helpers. Plan: `plans/261114-1232-ink-annals-idle-scribes/` | Done on `feat/ink-annals-idle-scribes` (tip `a505ed6` plus the docs commit); not in master. Idle scribes (P24) dropped; scene ink pile deferred (P21b) |
 | 15. Responsive layout | Shell for phones and touch in every world (keyboard height, safe areas, 44px touch targets, rail default); Standup call views by main area and compact or list grid; Order rail stacked heads | Done on `feat/responsive-layout`; phone check pending (see verification gaps) |
+| 16. Agent health marks and session recap | Secondary hints that an agent may be in trouble (long step, quiet, repeat, failed calls) from its hook events, on the rail, dock, standup tiles and order rail; `PostToolUseFailure` hook; annals `turn` and `question` records; Copy as Markdown recap; ink tooltip states the window basis | Done on `feat/agent-health-context-and-recap`; browser and real-session checks pending |
 
 ## Done (verified in source at `58292b8`)
 
@@ -84,6 +85,26 @@ Covered by unit tests in `npm test`: the breakpoint registry and its parity test
 - **Standup call:** `#shell[data-call-view]` is set from the main area's size: the grid, or a shared screen with a full, compact or side filmstrip (`src/board/standup-call-shared-screen-view.js`, `src/board/standup-call-layout-observer.js`). In the grid, the stage's width sets a compact grid, a slim header and a list with raised hands first (`src/styles/standup-call-responsive-grid.css`).
 - **Order rail:** on a narrow stage the stations stack and each station head sticks to the top of the board (`src/board/order-rail-station-heads.js`, `src/styles/order-rail-docket-card.css`). A station change that is off-screen crossfades instead of flying.
 - **3D and pixel worlds:** no scene or camera changes. They get the shell changes only.
+
+## Done on `feat/agent-health-context-and-recap`
+
+Covered by unit tests in `npm test`: the mark rules and thresholds, the monitor's publishing and sweep, the turn rollup, the recap Markdown, the ink tooltip and the per-world words. Not recorded here: a browser run of the marks and the recap on each world and surface, and a run against a real Claude Code session. The hook fields are the ones the code reads; they were not captured from a live session.
+
+- **Health marks:** four hints per agent, from its own hook events, with a sweep every 10 s for marks that come with time alone. Thresholds: a step open for 60 s, no sign of work for 180 s, the same call 5 times in its last 12, 3 failed calls. Shown on the rail row, dock header, standup call tile and order rail docket (`server/agent-health-monitor.js`, `src/ui/health-mark-text.js`, `src/ui/dock-health-marks.js`).
+- **Hook:** `PostToolUseFailure` is registered (`server/claude-hooks-settings.js`).
+- **Feed:** `session.health` (marks or `null`) and `session.ink.basis` (`assumed`, `seen` or `set`).
+- **Annals:** a `turn` record per finished working spell, and `question` on a throne wait (`server/court-annals-events.js`, `server/court-annals-summary.js`).
+- **Session recap:** "Copy as Markdown" in the dock header and in the Annals panel, for one scribe or the day (`src/ui/session-recap-markdown.js`).
+
+**Known limits**
+
+| Limit | Detail |
+|---|---|
+| Agents already running | They send no `PostToolUseFailure` until respawned, so no failure mark for them until then |
+| False alarms | `quiet` is raised by long thinking; `repeat` by an edit-test cycle that runs the same command |
+| Claude Code versions | Hook fields vary by version. A missing field means no mark, never a guessed one |
+| Restarts | Marks and open calls live in memory and start empty after a server restart |
+| Recap scope | The dock and annals copies cover one day. Days written before `turn` records existed show zero counts |
 
 ## Deviations from the plan
 

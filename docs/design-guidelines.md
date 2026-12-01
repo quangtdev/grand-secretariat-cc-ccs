@@ -31,6 +31,8 @@ One label and one icon per status, used unchanged by the roster, chips, toasts a
 
 Colour is never the only signal (DESIGN.md, "The Place and Posture Rule").
 
+Health marks are not statuses and are not in this table. They are secondary hints that an agent may be in trouble (long step, quiet, repeat, failures), with their own icons, no status colour and no motion (DESIGN.md, "The Marks Are Hints Rule").
+
 ## Colour
 
 - **Lacquer** builds the structure. It is never a status colour.
@@ -69,6 +71,8 @@ Tokens are CSS custom properties in `:root` of `src/styles/court-shell.css`, and
 | Chip | Pill over the figure's hat, real button, status icon and ticket name |
 | Toast | Ink box over a chip: the step or the question at rest; order and soldiers on hover or open |
 | Dock tab | Pill, one per agent, waiting ones first; glaze when asking, jade text when done |
+| Health mark | Icon and short word in the ground's dim colour; the sentence says "may". Compact surfaces show it only while working. Never a status colour or motion |
+| Recap button | "Copy as Markdown" (world words); the text itself is plain English in every world |
 | Roster row | Full-width button in the rail, grouped by place; step line and meta line under the name |
 | Field | Ink-raise fill, 0.5 rem radius, glaze caret |
 | Focus | 2 px glaze-bright outline |

@@ -1,23 +1,24 @@
 # Codebase Summary
 
-Last updated: 2026-12-01. Branch `feat/responsive-layout`. The Styles, UI, Board and Tests rows were recounted with `wc -l` for the responsive layout work; the Server, Worlds, Scene and Audio rows were not re-measured and still date from the ink and annals work.
+Last updated: 2026-12-01. Branch `feat/agent-health-context-and-recap`. Every group in the totals was recounted with `wc` on this branch (health marks, session recap); the per-file counts are `wc -l` values.
 
 ## Totals
 
 | Group | Files | LOC |
 |---|---|---|
-| Server (`server/`) | 20 | 1,722 |
-| Browser entry and shared (`src/*.js`) | 3 | 494 |
-| Worlds (`src/worlds/`) | 98 | 6,972 |
-| Scene (`src/scene/`) | 35 | 4,108 |
+| Server (`server/`) | 27 | 2,216 |
+| Browser entry and shared (`src/*.js`) | 3 | 460 |
+| Worlds (`src/worlds/`) | 102 | 7,327 |
+| Scene (`src/scene/`) | 36 | 4,251 |
 | Audio (`src/audio/`) | 2 | 183 |
-| UI (`src/ui/`) | 22 | 1,759 |
-| Styles (`src/styles/`) | 12 | 1,639 |
-| Tests (`test/`) | 8 | 396 |
-| HTML entry (`index.html`) | 1 | 56 |
-| **Application code and tests** | **192** | **16,411** |
+| Board (`src/board/`) | 22 | 1,709 |
+| UI (`src/ui/`) | 36 | 2,539 |
+| Styles (`src/styles/`) | 14 | 1,739 |
+| Tests (`test/`) | 31 | 1,864 |
+| HTML entry (`index.html`) | 1 | 64 |
+| **Application code and tests** | **274** | **22,352** |
 
-Nine tracked JS or CSS files exceed the 200-line guideline (`wc -l`, responsive layout pass): `src/styles/court-shell.css` (398), `src/main.js` (297), `src/styles/court-dock.css` (294), `server/agent-session-store.js` (307), `src/ui/terminal-panel.js` (291), `src/worlds/world-pack-contract.js` (235), `promo-video/record-promo-takes.js` (233), `src/scene/court-surroundings.js` (230) and `src/scene/desk-porter-crew.js` (227). Every new file on this branch is under 200.
+Nine tracked JS or CSS files exceed the 200-line guideline (`wc -l`, responsive layout pass): `src/styles/court-shell.css` (398), `src/main.js` (297), `src/styles/court-dock.css` (294), `server/agent-session-store.js` (307), `src/ui/terminal-panel.js` (298), `src/worlds/world-pack-contract.js` (235), `promo-video/record-promo-takes.js` (233), `src/scene/court-surroundings.js` (230) and `src/scene/desk-porter-crew.js` (227). Every file added on this branch is under 200 lines (the largest, `server/agent-health-marks.js` and `server/agent-health-monitor.js`, are 114 each).
 
 ## Repository tree
 
@@ -46,12 +47,16 @@ grand-secretariat/
 | `config.js` | Reads every `GRAND_SECRETARIAT_*` variable; host, port, launcher, profiles, flags, state dir, scrollback size, cookie and header names, allowed Host and Origin values | 60 |
 | `agent-launcher-detection.js` | `isOnPath()`; with nothing configured, finds `ccs` and its account profiles when installed, else plain `claude` | 41 |
 | `agent-session-store.js` | `AgentSessionStore` (EventEmitter). Spawns and owns agent PTYs, scrollback (400 000 characters), status, activity, `question` (set by `setQuestion()`, cleared when the agent leaves `asking`), resume bookkeeping, the state file, restore; `annotate(id, patch)` merges observer data (such as `ink`) into the feed; emits `left` when a scribe leaves | 300 |
-| `claude-hooks-settings.js` | Writes `agent-hooks-settings.json`; maps hook payloads to status (`statusFromHookEvent`); `hookTokenFor()` | 80 |
+| `claude-hooks-settings.js` | Writes `agent-hooks-settings.json`; maps hook payloads to status (`statusFromHookEvent`); `hookTokenFor()`. Nine hooks, including `PostToolUseFailure`; an Esc interrupt (`is_interrupt`) gives no status | 84 |
 | `hook-activity-description.js` | Turns hook events into the words shown: the order (`orderFromHookEvent`, 56 characters), the current step (`activityFromHookEvent`, 48 characters) and the question (`questionFromHookEvent`, 80 characters) | 106 |
 | `subagent-soldier-tracker.js` | Tracks an agent's sub-agents from hook events: mustered on the Agent tool, dismissed when they report back | 112 |
-| `hook-event-intake.js` | `handleHookEvent()`: applies one hook event to the store (status, question, activity, soldiers), then hands it to the observers, ink and annals. Their work is fire-and-forget, so the hook's reply never waits on a transcript read. A hook from a scribe that already left is not recorded or read | 48 |
+| `hook-event-intake.js` | `handleHookEvent()`: applies one hook event to the store (status, question, activity, soldiers), then hands it to the observers, ink, annals and health. Their work is fire-and-forget, so the hook's reply never waits on a transcript read. A hook from a scribe that already left is not recorded or read | 50 |
+| `agent-health-monitor.js` | `AgentHealthMonitor`: each agent's health state; publishes `health` through `annotate()` only when the marks change; sweeps every 10 s; writes the `turn` records of finished working spells (`flush()` when a scribe leaves) | 114 |
+| `agent-health-marks.js` | Pure. `applyHealthHook()` and `healthMarks()`: long step (60 s), quiet (180 s), repeat and failures (from 3); the thresholds are its constants. No clock or file access inside | 114 |
+| `agent-health-repeat-detector.js` | Pure. `callKey()` (tool name and a hash of its input), a ring of the last 12 calls per actor, `strongestRepeat()` (5 or more) | 36 |
+| `agent-health-turn-rollup.js` | Pure. `turnEntry()` for one working spell (calls, failed calls, sub-agents, time at work) and `resultFromHook()` (the first line of a main agent's final answer, 160 characters) | 27 |
 | `transcript-usage-parse.js` | Pure. Reads transcript JSONL lines: the last main-chain assistant `message.usage` (context used), token totals with each streamed message counted once, and `contextLimitFor()` (200k, latched to 1M once more than 200k was seen, or the env override) | 62 |
-| `transcript-usage-reader.js` | `TranscriptUsageReader`: per scribe, reads the transcript from its last offset in 1 MB chunks that yield to the event loop. Throttled to one read per 2 s, immediate on `Stop`. Accepts only an absolute `.jsonl` under the Claude Code `projects` folder (`$CLAUDE_CONFIG_DIR`, `~/.claude` or a ccs profile in `~/.ccs/instances/<profile>`). Writes `ink` through `annotate()` (cleared with `null` on `/clear`) and reports token deltas at `Stop`. A conversation started in this server's life (`SessionStart` with source `startup` or `clear`) counts its tokens from zero; a resumed one is baselined | 129 |
+| `transcript-usage-reader.js` | `TranscriptUsageReader`: per scribe, reads the transcript from its last offset in 1 MB chunks that yield to the event loop. Throttled to one read per 2 s, immediate on `Stop`. Accepts only an absolute `.jsonl` under the Claude Code `projects` folder (`$CLAUDE_CONFIG_DIR`, `~/.claude` or a ccs profile in `~/.ccs/instances/<profile>`). Writes `ink` through `annotate()` (cleared with `null` on `/clear`), with its window `basis`, and reports token deltas at `Stop`. A conversation started in this server's life (`SessionStart` with source `startup` or `clear`) counts its tokens from zero; a resumed one is baselined | 137 |
 | `transcript-path-guard.js` | Which transcript files may be read: the real path must be a `.jsonl` regular file inside `$CLAUDE_CONFIG_DIR/projects`, `~/.claude/projects` or `~/.ccs/instances/<profile>/projects`; the reader then opens that real path | 51 |
 | `court-annals-events.js` | Pure. Which annals entries a hook event is worth: the order (first 200 characters), file edits, commits (from the `git commit` output or its `-m` message), and throne enter and leave | 66 |
 | `court-annals-log.js` | `CourtAnnalsLog`: append-only JSONL, one file per local day in `<state>/annals/`. Writes are queued in order; the folder is 0700 and the files 0600. `prune()` removes days older than `GRAND_SECRETARIAT_ANNALS_DAYS`, once at start and then daily. `dayKey()` gives the local day | 65 |
@@ -216,9 +221,15 @@ The sounds and music are the Huế court's own. A new world reuses them (see [co
 | `layout-breakpoints.js` | The one registry of layout breakpoints in px, by group (`shell`, `standupCall`, `orderRail`); the stylesheets repeat the values and `test/layout-breakpoints-parity.test.js` keeps them equal | 28 |
 | `history-panel.js` | `HistoryPanel`: dock list of dismissed agents with Recall and Forget | 95 |
 | `deferred-petitions.js` | "Not now": waiting agents (asking, done) the user sent back to their desk. Per-browser keys `id:status:statusSince`, so a deferral lasts one wait; `withDeferrals()` marks the feed with `deferred: true` (then `waitsAtThrone()` is false), `setDeferred()`, `canDefer()` | 46 |
-| `court-annals-panel.js` | `CourtAnnalsPanel`: dock view of one day of the annals, grouped by scribe (dismissed ones included); day arrows; each day is fetched when shown, reopen the panel to refresh | 81 |
-| `court-annals-text.js` | Pure. `annalsCounts()` ("3 orders · 12 files · 2 commits · waited 1h 05m · 1.4M tokens"), `formatWaited()`, `clockTime()`, `dayLabel()` ("Today · Sat 14 Nov") | 40 |
-| `ink-level-text.js` | Pure. `inkText()` ("~62% ink", the low wording from 85%, never a colour), `inkDetail()` (the tooltip) and `formatTokens()` (950, 12k, 1.4M) | 30 |
+| `court-annals-panel.js` | `CourtAnnalsPanel`: dock view of one day of the annals, grouped by scribe (dismissed ones included); day arrows; each day is fetched when shown, reopen the panel to refresh; Copy as Markdown per scribe and for the day | 108 |
+| `court-annals-text.js` | Pure. `annalsCounts()` ("3 orders · 12 files · 2 commits · waited 1h 05m · 1.4M tokens"), `formatWaited()`, `clockTime()`, `dayLabel()` ("Today · Sat 14 Nov") | 42 |
+| `ink-level-text.js` | Pure. `inkText()` ("~62% ink", the low wording from 85%, never a colour), `inkDetail()` (the tooltip, with `(window size assumed)` or `(set by you)` by `basis`) and `formatTokens()` (950, 12k, 1.4M) | 32 |
+| `health-mark-text.js` | Pure. Marks from `session.health`: icon, short word, value and sentence per kind (`healthMarks()`); `compactMarks()` keeps them only while working; `marksTitle()` and `marksSpoken()` | 48 |
+| `health-marks-inline-html.js` | `marksInlineHtml()` and `setMarksInline()`: the marks as markup for the rail row and the docket, text only through `textContent` | 27 |
+| `dock-health-marks.js` | `DockHealthMarks`: the dock header's mark buttons, each with a tip shown on hover, focus or tap; Escape hides them | 66 |
+| `session-recap-markdown.js` | Pure. `scribeRecap()` and `dayRecap()`: the annals as plain-English Markdown; repo-relative paths only, home directories and absolute paths cut | 103 |
+| `copy-text-to-clipboard.js` | `copyText()`: clipboard, then `execCommand('copy')`, then a dialog with the text selected | 64 |
+| `dock-recap-button.js` | `wireDockRecap()`: the dock header's Copy as Markdown button (today's recap of the agent in the dock) | 47 |
 | `summon-panel.js` | `SummonPanel`: the summon form (repository, profile, session mode, permissions, ticket, first order); remembers the last repo, profile and permissions choice in `localStorage` | 141 |
 | `app-maintenance-controls.js` | Rail-foot "App" disclosure: Pull & update, Update and Restart; shown only under the systemd service; polls `GET /api/app` | 122 |
 | `folder-browser.js` | `mountFolderBrowser()`: the **Browse** panel of the summon form; walk folders or type a path, then use it as the working folder | 57 |
@@ -238,6 +249,8 @@ The sounds and music are the Huế court's own. A new world reuses them (see [co
 | `order-rail-docket-card.css` | One docket: paper, steel clip, status band, tear line, gauge, petition ring, empty ticket slot; phone density under a 30rem stage. Imported by `order-rail-board.css` | 156 |
 | `standup-call-responsive-grid.css` | The call grid on a narrow stage (`@container stage`, every rule scoped to `[data-call-view="grid"]`): compact two columns under 900px, slim header under 640px, list mode under 480px | 81 |
 | `court-shell-touch-and-safe-area.css` | Touch sizes under `(pointer: coarse)` only: 44px targets for the shell and dock. Loads after `court-dock.css` | 20 |
+| `court-health-marks.css` | Health marks: the rail's quiet line, the dock's outlined mark buttons and tips, the call tile's pill, the docket line; neutral text colours only, no animation; 44px hit box on a coarse pointer | 61 |
+| `court-recap-dialog-and-buttons.css` | Recap buttons in the dock header and the annals panel, and the recap dialog used when the clipboard is unavailable | 32 |
 | `court-dock-narrow-and-safe-area.css` | Dock on narrow windows and notched phones: safe-area padding, `--app-height`, wrapping header under 1100px, Remove label hidden under 480px | 33 |
 
 Fonts are imported in `src/main.js` from `@fontsource` packages (Be Vietnam Pro 400, 500, 600; JetBrains Mono 400, 700).
@@ -246,7 +259,7 @@ Fonts are imported in `src/main.js` from `@fontsource` packages (Be Vietnam Pro 
 
 | File | Role | LOC |
 |---|---|---|
-| `index.html` | Single screen: rail, stage canvas, chip layer, dock container | 56 |
+| `index.html` | Single screen: rail, stage canvas, chip layer, dock container | 64 |
 | `package.json` | Scripts and dependencies | 32 |
 | `package-lock.json` | npm lockfile | 1055 |
 | `scripts/install-app.sh`, `open-app.sh`, `update-app.sh` | Desktop-app install, launcher and update scripts | 113, 24, 29 |
@@ -275,12 +288,19 @@ Fonts are imported in `src/main.js` from `@fontsource` packages (Be Vietnam Pro 
 | `world-picker-placement.test.js` | Popover above or below its button, capped to the room; left edge kept inside the window; never a negative cap | 45 |
 | `rail-collapsed-decision.test.js` | No stored choice: hidden at 900px and below, shown above; legacy stored values read as shown | 24 |
 | `ink-left-steps.test.js` | `inkLeftSteps()`: no reading is full, 100 - pct in 5 % steps, clamping, no churn within a step | 26 |
-| `ink-level-text.test.js` | `inkText()`, `inkDetail()`, `formatTokens()` | 30 |
+| `ink-level-text.test.js` | `inkText()`, `inkDetail()` (including the window basis note), `formatTokens()` | 36 |
 | `transcript-usage-parse.test.js` | Context and totals per message id, ignored lines, compaction, partial lines, the 1M latch and the env override | 60 |
 | `transcript-usage-reader.test.js` | Resume baseline, only observed spend reported, path and sub-agent checks, rewritten file, `/clear` | 83 |
-| `court-annals-events.test.js` | Which entries a hook event gives: orders, file edits, commits, throne enter and leave | 51 |
-| `court-annals-summary.test.js` | Per-scribe counts, throne waits, rename and recall, broken lines, `endOfDay()`, the `annalsResponse()` answers | 90 |
-| `court-annals-text.test.js` | `formatWaited()`, `annalsCounts()`, `dayLabel()` | 22 |
+| `court-annals-events.test.js` | Which entries a hook event gives: orders, file edits, commits, throne enter and leave, the throne question | 66 |
+| `court-annals-summary.test.js` | Per-scribe counts, throne waits, rename and recall, broken lines, `endOfDay()`, the `annalsResponse()` answers, `turn` counts and `last` | 111 |
+| `court-annals-text.test.js` | `formatWaited()`, `annalsCounts()`, `dayLabel()` | 28 |
+| `agent-health-marks.test.js` | `applyHealthHook()` and `healthMarks()`: each mark and its threshold, the permission-wait rule, Esc clean-up, sub-agents, the repeat window, bounds | 131 |
+| `agent-health-monitor.test.js` | `AgentHealthMonitor`: publishing only on change, the sweep and its transcript check, turn records split by a question, `flush()` | 101 |
+| `agent-health-turn-rollup.test.js` | `turnEntry()` and `resultFromHook()` | 22 |
+| `agent-health-hook-paths.test.js` | A failed call keeps the agent working; an Esc abort changes nothing; a failed `Agent` call dismisses its foreground sub-agent | 20 |
+| `health-mark-text.test.js` | Mark words, icons, values and sentences in feed order; no marks for missing or malformed health; compact surfaces only while working; spoken text and title | 42 |
+| `session-recap-markdown.test.js` | `scribeRecap()` and `dayRecap()`: facts, capped lists, no absolute or home paths, Markdown-safe free text, legacy summaries | 101 |
+| `world-vocabulary-health-and-recap-words.test.js` | Every world has short, distinct mark words and recap words | 36 |
 
 ## Local-only (not tracked, not documented in detail)
 
