@@ -60,3 +60,21 @@ test('standup selectors that name a shared shell class also name the world or th
   }
   assert.deepEqual(loose, []);
 });
+
+test('list mode puts raised hands first by CSS order alone: the driver keeps seats in join order', () => {
+  const css = read('standup-call-responsive-grid.css');
+  assert.match(css, /\.call-seat:has\(> \.call-tile\[data-status="asking"\]:not\(\[data-deferred\]\)\) \{ order: -1; \}/);
+  // reconcile() places seats by walking join order only, and no script sets an order or re-sorts by status
+  const driver = fs.readFileSync(path.join(STYLES, '..', 'board', 'standup-call-board.js'), 'utf8');
+  assert.match(driver, /for \(const \{ id \} of inJoinOrder\(sessions\)\) \{\n\s+const \{ seat \} = seats\.get\(id\);/);
+  assert.doesNotMatch(driver, /style\.order|\.sort\(/);
+});
+
+test('touch hit areas of the call own controls are invisible boxes under a coarse pointer', () => {
+  for (const [file, button] of [['standup-call-header-and-guests.css', '.call-turn'], ['standup-call-shared-screen.css', '.call-share-stop']]) {
+    const css = read(file);
+    const coarse = css.slice(css.indexOf('@media (pointer: coarse)'));
+    assert.ok(coarse.includes(`${button}::after`), `${file}: ${button}::after hit area`);
+    assert.match(coarse, /2\.75rem/);
+  }
+});

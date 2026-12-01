@@ -65,6 +65,11 @@
   transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
 }
 .call-share-stop:hover { background: var(--lacquer); border-color: var(--bone); }
+/* A finger: the button keeps its size (the strip's budget is fixed); an invisible box reaches 44px. */
+@media (pointer: coarse) {
+  .call-share-stop { position: relative; }
+  .call-share-stop::after { content: ''; position: absolute; inset: min(0px, calc((100% - 2.75rem) / 2)) 0; }
+}
 
 [data-call-view^="film"] .call-grid {
   display: flex;

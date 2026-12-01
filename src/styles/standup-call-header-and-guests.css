@@ -30,6 +30,11 @@
   transition: background-color 160ms var(--ease-out);
 }
 .call-turn:hover { background: var(--glaze-bright); }
+/* A finger: the pill keeps its look; an invisible box reaches 44px tall. */
+@media (pointer: coarse) {
+  .call-turn { position: relative; }
+  .call-turn::after { content: ''; position: absolute; inset: min(0px, calc((100% - 2.75rem) / 2)) 0; }
+}
 .call-turn-icon { display: inline-flex; }
 .call-turn-lead { flex: none; font-weight: 600; }
 .call-turn-lead::after { content: ' · '; font-weight: 400; }
