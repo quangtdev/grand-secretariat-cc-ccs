@@ -57,7 +57,7 @@ export function createStandupCallBoard({ world, handlers }) {
 
   const heir = createFocusHeir({ grid, turnPill: () => header.turnPill() });
   const shell = document.getElementById('shell');
-  watchCallView({ shell, rail: shell.querySelector(':scope > .rail') }); // #shell[data-call-view]: grid | film-*, from the main area
+  const callView = watchCallView({ shell, rail: shell.querySelector(':scope > .rail') }); // #shell[data-call-view]: grid | film-*, from the main area
   const shared = createSharedScreen({ shell, header, boardWords, tileOf: (id) => seats.get(id)?.tile, heirOf: (seat) => heir.find(seat) });
   const reveal = (seat) => seat?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: still() ? 'auto' : 'smooth' });
 
@@ -151,8 +151,8 @@ export function createStandupCallBoard({ world, handlers }) {
       patchYouTile(youTile, sessions, Boolean(longestWaiting(sessions, selectedId)), boardWords);
     },
     hovered() {},
-    focus(id) { shared.share(id); reveal(seats.get(id)?.seat); },
-    release() { shared.stop(); },
+    focus(id) { shared.share(id); callView.refresh(); reveal(seats.get(id)?.seat); },
+    release() { shared.stop(); callView.refresh(); },
     setPowerSaver(on) {
       board.classList.toggle('is-calm', on);
       header.setCalm(on);

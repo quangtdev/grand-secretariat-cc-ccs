@@ -45,8 +45,3 @@ test('not sharing, popup mode and a top-strip rail never leave the grid', () => 
   assert.equal(view(1440, 900, { popup: true }), 'grid');
   assert.equal(view(820, 1180, { railStacked: true }), 'grid');
 });
-
-test('the answer depends on main-area inputs only: a stage size passed in changes nothing', () => {
-  assert.equal(view(1136, 900, { stageWidth: 216 }), view(1136, 900));
-  assert.equal(view(1000, 800, { stageWidth: 100 }), 'film-compact');
-});

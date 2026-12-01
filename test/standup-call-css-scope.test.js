@@ -70,11 +70,12 @@ test('list mode puts raised hands first by CSS order alone: the driver keeps sea
   assert.doesNotMatch(driver, /style\.order|\.sort\(/);
 });
 
-test('touch hit areas of the call own controls are invisible boxes under a coarse pointer', () => {
+test('touch hit areas of the call own controls are invisible boxes reaching 44px, under a coarse pointer only', () => {
   for (const [file, button] of [['standup-call-header-and-guests.css', '.call-turn'], ['standup-call-shared-screen.css', '.call-share-stop']]) {
     const css = read(file);
-    const coarse = css.slice(css.indexOf('@media (pointer: coarse)'));
-    assert.ok(coarse.includes(`${button}::after`), `${file}: ${button}::after hit area`);
-    assert.match(coarse, /2\.75rem/);
+    const coarseBlock = /@media \(pointer: coarse\) \{[^@]*?\n\}/.exec(css)?.[0] ?? '';
+    assert.ok(coarseBlock.includes(`  ${button} { position: relative; }`), `${file}: ${button} is the positioned parent of its box`);
+    assert.ok(coarseBlock.includes(`  ${button}::after { content: ''; position: absolute; inset: min(0px, calc((100% - 2.75rem) / 2)) 0; }`), `${file}: ${button}::after reaches 44px`);
+    assert.ok(!css.replace(coarseBlock, '').includes(`${button}::after`), `${file}: no ${button}::after outside the coarse-pointer block`);
   }
 });

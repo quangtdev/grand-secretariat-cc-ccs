@@ -148,7 +148,7 @@
 }
 
 /* A phone stage: denser dockets, still at least 44px tall and never clipped. */
-@container stage (max-width: 30rem) {
+@container stage (width < 30rem) {
   .docket-band { padding: 0.625rem 0.625rem 0.375rem; }
   .docket-body { padding: 0.625rem; }
   .docket-ticket { font-size: 0.9375rem; }

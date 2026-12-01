@@ -1,6 +1,6 @@
 // Shell layout controls: hide/show the left rail, and drag the dock's left edge to resize it.
 // Both choices are remembered per browser (localStorage, best effort).
-import { BREAKPOINTS } from './layout-breakpoints.js';
+import { railCollapsedAtLoad } from './rail-collapsed-decision.js';
 import { words } from '../worlds/world-vocabulary.js';
 import { ICONS } from '../status-vocabulary.js';
 
@@ -95,7 +95,6 @@ export function attachShellLayoutControls({ shell, rail, collapseButton, expandB
   });
   window.addEventListener('resize', clampDock);
 
-  const storedRail = load(RAIL_KEY);
-  setRailCollapsed(storedRail === null ? window.innerWidth <= BREAKPOINTS.shell.railCollapsedDefaultAtOrBelow : storedRail === '1');
+  setRailCollapsed(railCollapsedAtLoad(load(RAIL_KEY), window.innerWidth));
   applyDockWidth(dockWidth);
 }

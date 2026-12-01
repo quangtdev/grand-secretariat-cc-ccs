@@ -1,6 +1,9 @@
 // The one registry of layout breakpoints, in px. CSS media/container queries cannot read variables,
-// so the stylesheets repeat these literals; test/layout-breakpoints-parity.test.js fails when a
-// literal in court-*.css / standup-call-*.css / order-rail-*.css is not a value of its group here.
+// so the stylesheets repeat these literals; test/layout-breakpoints-parity.test.js fails when a width
+// in any @media / @container query under src/styles is not a value of its file's group here (court-*,
+// standup-call-*, order-rail-*) with the same inclusiveness. The name says it: `...AtOrBelow` is an
+// inclusive max (max-width / <=), `...Below` an exclusive max (width <), `...From` / `...MinWidth` an
+// inclusive min. Values ending `MinHeight` are JS-only.
 // JS that needs a breakpoint imports it from here, never a second constant.
 export const BREAKPOINTS = Object.freeze({
   shell: Object.freeze({

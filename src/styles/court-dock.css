@@ -105,7 +105,7 @@
 .summon-form ::placeholder { color: var(--ink-dim); opacity: 1; }
 .summon-form option, .summon-form optgroup { background: var(--ink-raise); color: var(--bone); }
 
-.segments { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 0.25rem; padding: 0.25rem; border-radius: var(--radius); background: var(--ink-raise); justify-self: start; }
+.segments { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border-radius: var(--radius); background: var(--ink-raise); justify-self: start; }
 .segment { position: relative; cursor: pointer; }
 .segment input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .segment span {
@@ -151,20 +151,7 @@
 /* Narrow windows: the dock covers the stage instead of squeezing it. */
 @media (max-width: 1100px) {
   .dock-resizer { display: none; }
-  .dock {
-    position: fixed; inset: 0 0 0 auto; width: min(100vw, 44rem); box-shadow: -12px 0 32px oklch(0.15 0.02 40 / 0.45);
-    max-height: var(--app-height, none); /* above the iOS keyboard; none otherwise */
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0; /* notch, home bar: zero on desktop */
-  }
-  /* The header's buttons wrap under the name instead of squeezing it to a few letters. */
-  .dock-header { flex-wrap: wrap; row-gap: 0.25rem; }
-  .dock-title { flex: 1 1 10rem; }
-}
-
-/* Phones: the Remove label hides (kept for screen readers) so the buttons fit one row. */
-@media (max-width: 480px) {
-  .dock-title { flex-basis: 100%; } /* the name gets a row; the buttons share the next one */
-  .dock-header #dock-dismiss > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .dock { position: fixed; inset: 0 0 0 auto; width: min(100vw, 44rem); box-shadow: -12px 0 32px oklch(0.15 0.02 40 / 0.45); }
 }
 
 /* Agent tabs: every scribe, waiting ones first. One short strip, scrolling sideways. */
@@ -268,7 +255,7 @@
   translate: calc(-50% + var(--popup-dx, 0px)) calc(-50% + var(--popup-dy, 0px)); /* moved by dragging the header */
   /* --popup-w / --popup-h: set by dragging an edge (dock-popup-resize-by-edges.js) */
   width: min(var(--popup-w, 72rem), calc(100vw - 1rem));
-  height: min(var(--popup-h, 48rem), calc(var(--app-height, 100dvh) - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  height: min(var(--popup-h, 48rem), calc(100dvh - 1rem));
   border: 1px solid var(--ink-line);
   border-radius: 0.75rem;
   overflow: hidden;
