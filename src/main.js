@@ -22,6 +22,7 @@ import { RosterRail } from './ui/roster-rail.js';
 import { SummonPanel } from './ui/summon-panel.js';
 import { attachDockShortcuts } from './ui/dock-shortcuts.js';
 import { TerminalPanel } from './ui/terminal-panel.js';
+import { trackVisualViewportHeight } from './ui/visual-viewport-height.js';
 import { WorldPicker } from './ui/world-picker.js';
 import { setVocabulary, words } from './worlds/world-vocabulary.js';
 import { assertWorldPack } from './worlds/world-pack-contract.js';
@@ -44,6 +45,7 @@ attachShellLayoutControls({
   shell: $('shell'), rail: document.querySelector('.rail'), dock,
   collapseButton: $('rail-collapse'), expandButton: $('rail-expand'), resizer: $('dock-resizer'),
 });
+trackVisualViewportHeight(); // iOS: keep the shell above the soft keyboard
 const dockPresentation = attachDockPresentation({ shell: $('shell'), dock }); // docked or popup
 // A click outside the popup terminal hides it (the summon form, History and the annals stay: they hold input).
 attachPopupCloseOnOutsideClick({

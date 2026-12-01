@@ -6,11 +6,15 @@ import fs from 'node:fs';
 
 const css = fs.readFileSync(new URL('../src/styles/standup-call-shared-screen.css', import.meta.url), 'utf8');
 const board = fs.readFileSync(new URL('../src/styles/standup-call-board.css', import.meta.url), 'utf8');
-const rem = (name) => {
-  const match = new RegExp(`--${name}:\\s*([\\d.]+)rem`).exec(css);
-  assert.ok(match, `--${name} in rem`);
+/** A custom property in rem; `block` picks the rule that sets it (the default :root block, or a view's). */
+const rem = (name, block = ':root[data-world="standup-call"]') => {
+  const body = new RegExp(`${block.replace(/[[\]().^$*+?|{}]/g, '\\$&')} \\{([^}]*)\\}`).exec(css);
+  assert.ok(body, `block ${block}`);
+  const match = new RegExp(`--${name}:\\s*([\\d.]+)rem`).exec(body[1]);
+  assert.ok(match, `--${name} in rem in ${block}`);
   return Number(match[1]);
 };
+const COMPACT = '[data-world="standup-call"] .shell[data-call-view="film-compact"]';
 const PX = 1 / 16; // rem per px (16px root)
 
 test('the filmstrip holds header, 4:3 seat, padding and a scrollbar', () => {
@@ -31,4 +35,24 @@ test('the padding above and below the tiles holds the asking ring and the focus 
 test('the seat is wider than the tile minimum used by the filmstrip rule', () => {
   assert.match(css, /\.call-seat \{ flex: none; width: var\(--filmstrip-seat\)/);
   assert.match(css, /min-height: var\(--filmstrip-header\)/);
+});
+
+test('the compact strip holds header, its smaller 4:3 seat, padding and a scrollbar', () => {
+  const seat = rem('filmstrip-seat', COMPACT);
+  const needed = rem('filmstrip-header') + (seat * 3) / 4 + 2 * rem('filmstrip-pad') + rem('filmstrip-scrollbar');
+  assert.ok(rem('filmstrip-height', COMPACT) >= needed, `compact strip ${rem('filmstrip-height', COMPACT)}rem < needed ${needed}rem`);
+  assert.ok(seat < rem('filmstrip-seat'), 'compact seat is smaller than the full one');
+});
+
+test('the side column holds the seat, the padding each side and a vertical scrollbar', () => {
+  const needed = rem('filmstrip-seat') + 2 * rem('filmstrip-column-pad') + rem('filmstrip-scrollbar');
+  assert.ok(rem('filmstrip-column') >= needed, `column ${rem('filmstrip-column')}rem < needed ${needed}rem`);
+  // the tiles' side padding also holds the 10px focus ring reach
+  assert.ok(rem('filmstrip-column-pad') >= 10 * PX, 'side padding clips the focus ring');
+});
+
+test('the film views are keyed to data-call-view, not to a width query', () => {
+  assert.doesNotMatch(css, /min-width:\s*1101px/);
+  assert.doesNotMatch(css, /is-sharing-screen/);
+  assert.match(css, /\[data-call-view="film-side"\]/);
 });

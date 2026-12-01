@@ -4,10 +4,12 @@
  * bottom-left as dark pills, the step or question in a translucent strip along its foot. Status
  * colours keep their meaning (glaze asks, jade is an update, bone with danger text could not join):
  * the border, the status chip and the character's pose all say it, so greyscale still reads.
- * The header and guest strip live in standup-call-header-and-guests.css, the characters in
- * standup-call-characters.css, the shared screen in standup-call-shared-screen.css.
+ * The header and guest strip live in standup-call-header-and-guests.css, the narrow-stage modes in
+ * standup-call-responsive-grid.css, the characters in standup-call-characters.css, the shared
+ * screen in standup-call-shared-screen.css.
  */
 @import './standup-call-header-and-guests.css';
+@import './standup-call-responsive-grid.css'; /* narrow stage: compact grid, slim header, list rows */
 
 :root[data-world="standup-call"] {
   --call-tile: oklch(0.26 0.016 265); /* a camera that is off, and the guest rows */

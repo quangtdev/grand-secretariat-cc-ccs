@@ -1,0 +1,81 @@
+/*
+ * The call grid on a narrow stage (world "standup-call", imported by standup-call-board.css).
+ * Container queries on the STAGE's width, so they follow what the grid really has: window size,
+ * rail open or closed, a docked panel. Every rule is scoped to `[data-call-view="grid"]` (the
+ * view the layout observer sets while nothing is shared): in the shared-screen views the stage is
+ * the filmstrip, which has its own rules (standup-call-shared-screen.css) and must not see these.
+ * Hidden things use `display: none`, so they leave the tab order and the accessibility tree too.
+ * Breakpoints: 900px, 640px (56.25rem, 40rem) = standupCall.gridCompactBelow / headerSlimBelow in
+ * src/ui/layout-breakpoints.js (test/layout-breakpoints-parity.test.js keeps them equal).
+ */
+
+/* Compact: two columns, fewer chips. No You tile (the pill, Alt+W and the tiles reach the same
+ * places) and, while the rail is on screen with its own Summon button, no Invite tile either. */
+@container stage (width < 56.25rem) {
+  [data-call-view="grid"] .call-grid {
+    --call-gap: 1rem; /* wider than the 8px a ring reaches out, so neighbours' rings never touch */
+    grid-template-columns: repeat(auto-fit, minmax(max(10rem, calc((100% - var(--call-gap)) / 2)), 1fr));
+    gap: 1rem var(--call-gap);
+    padding: 1rem 1rem 2.5rem;
+  }
+  [data-call-view="grid"] :is(.call-activity, .call-role, .call-ink, .call-guests, .call-seat-you) { display: none; }
+  /* Except a question that needs an answer: its strip stays, one line with an ellipsis (the tooltip and the
+   * header pill carry the rest). `:where` keeps this as light as the hiding above, so the list rules still win. */
+  [data-call-view="grid"] :where(.call-tile[data-status="asking"]:not([data-deferred])) .call-activity:not(:empty) { display: block; white-space: nowrap; text-overflow: ellipsis; }
+  [data-call-view="grid"]:not(.is-rail-collapsed) .call-seat-invite { display: none; }
+  /* Guests become a count on their lead's tile ("+N"). */
+  [data-call-view="grid"] .call-guest-count:not([hidden]) { display: inline-flex; flex: none; gap: 0.1875rem; padding-inline: 0.375rem 0.4375rem; color: var(--call-soft); font-variant-numeric: tabular-nums; }
+  [data-call-view="grid"] .call-guest-count .icon { width: 12px; height: 12px; }
+}
+
+/* Slim header: the pill and the clock only. The rail-collapsed left padding (room for the stage's
+ * "show roster" button) stays. */
+@container stage (width < 40rem) {
+  [data-call-view="grid"] .call-header { gap: 0.5rem; padding-right: 1rem; }
+  [data-call-view="grid"]:not(.is-rail-collapsed) .call-header { padding-left: 1rem; }
+  [data-call-view="grid"] :is(.call-mark, .call-app, .call-updates, .call-count) { display: none; }
+}
+
+/* List (a phone): one row per agent, small picture on the left, name, status and the FULL question
+ * on the right; raised hands first. 30rem = standupCall.gridListBelow (480px). After the compact
+ * block above: at equal specificity these win, and they undo its hiding of the question text. */
+@container stage (width < 30rem) {
+  [data-call-view="grid"] .call-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0.75rem 1rem 1.5rem;
+  }
+  [data-call-view="grid"] .call-seat { max-width: none; }
+  /* Raised hands first, by `order` alone: no DOM move (CSS animations and keyboard focus stay), so
+   * the tab order is still join order. Only seats that need an answer move; among them, join order. */
+  [data-call-view="grid"] .call-seat:has(> .call-tile[data-status="asking"]:not([data-deferred])) { order: -1; }
+
+  /* The row: picture and caption dissolve (`display: contents`, role-less spans inside the labelled
+   * button), so picture, status chip, name row and question become grid items of the tile itself. */
+  [data-call-view="grid"] .call-tile {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    grid-template-areas: "pic name" "pic status" "pic text";
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+    gap: 0.25rem 0.75rem;
+    min-height: 4.5rem;
+    aspect-ratio: auto;
+    padding: 0.375rem;
+  }
+  [data-call-view="grid"] :is(.call-picture, .call-caption) { display: contents; }
+  [data-call-view="grid"] .call-picture > .ch { position: static; grid-area: pic; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 0.5rem; background: var(--call-tile-dim); }
+  [data-call-view="grid"] .call-status { position: static; grid-area: status; justify-self: start; }
+  [data-call-view="grid"] .call-name-row { grid-area: name; padding: 0; }
+  [data-call-view="grid"] .call-name-row .call-chip { padding: 0; background: transparent; line-height: 1.5rem; }
+  [data-call-view="grid"] .call-name { font-size: 0.9375rem; }
+  [data-call-view="grid"] .call-guest-count:not([hidden]) { padding: 0 0.5rem; background: var(--call-pill); }
+  /* The step: two lines, no translucent strip (it sat over a picture). A question is shown whole. */
+  [data-call-view="grid"] .call-activity:not(:empty) { display: -webkit-box; grid-area: text; padding-inline: 0; border-block: 0; background: transparent; }
+  [data-call-view="grid"] .call-tile[data-status="asking"] .call-activity:not(:empty) { display: block; -webkit-line-clamp: unset; white-space: normal; text-overflow: clip; padding-left: 0.5rem; }
+  [data-call-view="grid"] .call-tile[data-deferred] .call-activity:not(:empty) { display: -webkit-box; padding-left: 0; }
+
+  /* Invite (shown only while the rail is hidden): a dashed row. */
+  [data-call-view="grid"] .call-invite { flex-direction: row; gap: 0.5rem; min-height: 2.75rem; aspect-ratio: auto; padding: 0.5rem 0.875rem; }
+}

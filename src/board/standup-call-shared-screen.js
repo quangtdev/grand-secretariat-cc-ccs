@@ -1,10 +1,11 @@
-// Shared screen: while an agent's terminal is open in the docked panel of a wide window, that
-// terminal fills the main stage and the call shrinks to a filmstrip under it. The terminal is the
-// existing dock (nothing is moved, no second terminal): the re-grid is pure CSS, switched on by
-// `.is-sharing-screen` on #shell (styles/standup-call-shared-screen.css, which also limits it to
-// docked mode and windows wider than 1100px). This module only keeps that class, the presenter's
-// marks and the header's "Sharing screen" line in step with the dock, and gives focus back (to the
-// presenter's tile, or its heir when the presenter was dismissed meanwhile).
+// Shared screen: while an agent's terminal is open in the docked panel, that terminal fills the
+// main stage and the call shrinks to a filmstrip under it or a column beside it. The terminal is
+// the existing dock (nothing is moved, no second terminal): the re-grid is pure CSS. This module
+// only toggles `.is-sharing-screen` on #shell; whether the strip, the compact strip, the side
+// column or nothing at all applies is decided from the main area's size by the layout observer
+// (standup-call-layout-observer.js -> `data-call-view`, styles/standup-call-shared-screen.css).
+// It also keeps the presenter's marks and the header's "Sharing screen" line in step with the dock,
+// and gives focus back (to the presenter's tile, or its heir when the presenter was dismissed meanwhile).
 import { still } from '../ui/reduced-motion.js';
 
 /**

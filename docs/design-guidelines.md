@@ -1,6 +1,6 @@
 # Design Guidelines
 
-Last updated: 2026-11-14. This is a pointer and a summary. **[DESIGN.md](../DESIGN.md) is the source of truth** for tokens, rules and components. Product intent is in [PRODUCT.md](../PRODUCT.md). The screen's design direction is in `.impeccable/surfaces/index-html.md`. If this page and DESIGN.md disagree, DESIGN.md wins and this page should be fixed.
+Last updated: 2026-12-01. This is a pointer and a summary. **[DESIGN.md](../DESIGN.md) is the source of truth** for tokens, rules and components. Product intent is in [PRODUCT.md](../PRODUCT.md). The screen's design direction is in `.impeccable/surfaces/index-html.md`. If this page and DESIGN.md disagree, DESIGN.md wins and this page should be fixed.
 
 ## Concept
 
@@ -75,6 +75,14 @@ Tokens are CSS custom properties in `:root` of `src/styles/court-shell.css`, and
 
 Full specifications are in DESIGN.md, sections "Components" and "Do's and Don'ts".
 
+## Touch and small screens
+
+- **Touch targets:** controls reach 44px (2.75rem) only under `(pointer: coarse)`. Desktop sizes do not change. Where a control must keep its look, an invisible `::after` box makes the touch area.
+- **Breakpoints:** the values live in `src/ui/layout-breakpoints.js`. A new width query is added there first; the parity test fails otherwise. DESIGN.md, "Responsive layout", has the table.
+- **Rail:** hidden by default at 900px and below until the user chooses. A stored choice always wins.
+- **Keyboard:** the shell follows the visible height while the on-screen keyboard is up (`--app-height` on iOS). Not yet checked on a phone (see [project-roadmap.md](./project-roadmap.md)).
+- **Phones:** the dock header's Remove label is hidden for sight at 480px. Its words stay for screen readers.
+
 ## Wording
 
 - UI language is English.
@@ -87,6 +95,11 @@ Full specifications are in DESIGN.md, sections "Components" and "Do's and Don'ts
 |---|---|
 | Shell layout, rail, roster rows, chips, toast, animations | `src/styles/court-shell.css` |
 | Dock, tabs, activity strip, form controls, terminal well | `src/styles/court-dock.css` |
+| Breakpoints (the one registry) and their parity test | `src/ui/layout-breakpoints.js`, `test/layout-breakpoints-parity.test.js` |
+| Touch sizes, safe areas, narrow dock | `src/styles/court-shell-touch-and-safe-area.css`, `src/styles/court-dock-narrow-and-safe-area.css` |
+| Keyboard height (`--app-height`), rail default | `src/ui/visual-viewport-height.js`, `src/ui/rail-collapsed-decision.js` |
+| Standup call view (screen, strip, grid) | `src/board/standup-call-shared-screen-view.js`, `src/board/standup-call-layout-observer.js`, `src/styles/standup-call-responsive-grid.css` |
+| Order rail stacked station heads | `src/board/order-rail-station-heads.js`, `src/styles/order-rail-docket-card.css` |
 | Dock tabs, activity strip, Alt shortcuts | `src/ui/dock-agent-tabs.js`, `src/ui/dock-activity-strip.js`, `src/ui/dock-shortcuts.js` |
 | Status labels and icons | `src/status-vocabulary.js` |
 | Figure poses and walking | `src/scene/agent-figure-motion.js` (walk, pose), `src/worlds/hue-court/hue-agent-body.js` (costume) |

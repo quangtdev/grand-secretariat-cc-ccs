@@ -5,17 +5,11 @@
 // so the motion layer can fly them (order-rail-docket-motion.js).
 import { words } from '../worlds/world-vocabulary.js';
 import { applyVocabularyToPage } from '../ui/apply-vocabulary-to-page.js';
-import { ICONS, escapeHtml, formatElapsed, waitingFirst, waitsAtThrone } from '../status-vocabulary.js';
+import { ICONS, escapeHtml, formatElapsed, waitingFirst } from '../status-vocabulary.js';
 import { createDocket, patchDocket } from './order-rail-docket-card.js';
 import { glide, measure, print, rollStep, spike, stamp } from './order-rail-docket-motion.js';
+import { groups, stationOf, updateHeads } from './order-rail-station-heads.js';
 import { still } from '../ui/reduced-motion.js';
-
-// A docket the user parked (sent back to its desk, `deferred`) waits on Standing by, still printed
-// with its status, until it is called back to the pass.
-const stationOf = (session) => {
-  if (waitsAtThrone(session)) return 'pass';
-  return session.status === 'idle' || session.deferred ? 'ready' : 'line';
-};
 
 /**
  * @param {{world: import('../worlds/world-pack-contract.js').BoardWorldPack, handlers: {onOpen: Function, onSummon: Function, onHover: Function}}} options
@@ -130,33 +124,18 @@ export function createOrderRailBoard({ world, handlers }) {
     if (followed && stationBefore.get(selectedId) && stationBefore.get(selectedId) !== followed.closest('.station').dataset.station) reveal(followed);
     if (!firstLayout) fresh.forEach(print); // the board's first fill appears at once, not as a printing run
     firstLayout = false;
-    updateHeads(order);
+    refreshHeads(order);
   }
 
-  /** Station heads: the count, and the oldest wait like the guide words of a page. */
-  function updateHeads(order = groups(sessions)) {
-    for (const station of STATIONS) {
-      const group = order[station.id];
-      const head = board.querySelector(`[data-station="${station.id}"] .station-head`);
-      head.querySelector('.station-count').textContent = group.length;
-      head.classList.toggle('has-waiting', group.some((s) => s.status === 'asking' && !s.deferred)); // glaze only when someone asks
-      const oldest = group.length ? Math.min(...group.map((s) => s.statusSince)) : 0;
-      head.querySelector('.station-guide').textContent = group.length ? `${boardWords.oldest} ${formatElapsed(oldest)}` : '';
-    }
-  }
-
-  function groups(list) {
-    const order = { pass: [], line: [], ready: [] };
-    for (const session of list) order[stationOf(session)].push(session);
-    return order;
-  }
+  /** Re-draws the station heads from `order` (default: the current sessions). */
+  const refreshHeads = (order = groups(sessions)) => updateHeads(board, STATIONS, order, boardWords);
 
   setInterval(() => { // keep the elapsed times fresh
     for (const session of sessions) {
       const docket = dockets.get(session.id);
       if (docket) docket.querySelector('.docket-time').textContent = formatElapsed(session.statusSince);
     }
-    updateHeads();
+    refreshHeads();
   }, 30_000);
 
   return {
@@ -177,7 +156,7 @@ export function createOrderRailBoard({ world, handlers }) {
         const { stepChanged } = patchDocket(docket, session, boardWords);
         if (stepChanged) rollStep(docket.querySelector('.docket-step-text'));
       }
-      updateHeads();
+      refreshHeads();
     },
     highlight(ids, selected) {
       selectedId = selected;

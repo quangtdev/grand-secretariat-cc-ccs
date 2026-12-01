@@ -4,6 +4,7 @@
 // (worlds/world-registry.js); choosing the current one just closes. Escape or a click outside
 // closes it and focus returns to the button.
 import { ICONS, escapeHtml } from '../status-vocabulary.js';
+import { placeWorldPopover } from './world-picker-placement.js';
 import { chooseWorld, WORLDS } from '../worlds/world-registry.js';
 
 export class WorldPicker {
@@ -70,11 +71,18 @@ export class WorldPicker {
     if (returnFocus) this.button.focus();
   }
 
-  /** Above the button, left edges aligned, kept inside the window. */
+  /** Above the button, below it only when that side has more room; left edges aligned; capped to the room, scrolling inside. */
   #place() {
     const anchor = this.button.getBoundingClientRect();
     const { style } = this.popover;
-    style.left = `${Math.max(8, Math.min(anchor.left, window.innerWidth - this.popover.offsetWidth - 8))}px`;
-    style.bottom = `${window.innerHeight - anchor.top + 6}px`;
+    const spot = placeWorldPopover(anchor, { width: this.popover.offsetWidth, height: this.popover.offsetHeight }, { width: window.innerWidth, height: window.innerHeight });
+    style.left = `${spot.left}px`;
+    style.maxHeight = `${spot.maxHeight}px`;
+    if (spot.side === 'above') {
+      style.bottom = `${spot.edge}px`;
+    } else {
+      style.bottom = 'auto';
+      style.top = `${spot.edge}px`;
+    }
   }
 }
