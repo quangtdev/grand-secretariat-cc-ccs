@@ -40,7 +40,12 @@ const ink = new TranscriptUsageReader(store, {
 const health = new AgentHealthMonitor(store, { ink });
 health.start();
 // A scribe that left the court: its annals line, and its transcript and health state go.
-store.on('left', (scribe) => { annals.append('left', scribe); ink.forget(scribe.id); health.forget(scribe.id); });
+store.on('left', (scribe) => {
+  for (const { kind, ...data } of health.flush(scribe.id)) annals.append(kind, scribe, data); // a turn cut short by the exit
+  annals.append('left', scribe);
+  ink.forget(scribe.id);
+  health.forget(scribe.id);
+});
 annals.startPruning();
 const handleApi = createApiHandler(store, token, { ink, annals, health });
 const server = http.createServer();

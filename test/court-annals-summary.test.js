@@ -88,3 +88,24 @@ test('annalsResponse: 400 on bad day, empty for a missing day, morning view and 
     assert.equal(today.nextDay, null);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('turn records sum into counts and work time; last is the latest question or result', () => {
+  const [s] = summariseAnnalsDay([
+    rec(10, 'a', 'throne', { status: 'asking', enter: true, question: 'Which flavour?' }), rec(20, 'a', 'throne', { status: 'asking', leave: true }),
+    rec(30, 'a', 'turn', { tools: 3, failed: 1, soldiers: 1, workMs: 5000, result: 'Done the thing' }),
+    rec(40, 'a', 'turn', { tools: 2, failed: 0, soldiers: 0, workMs: 1000 }),
+  ], END, END);
+  assert.deepEqual([s.toolCount, s.failCount, s.soldierCount, s.workMs], [5, 1, 1, 6000]);
+  assert.deepEqual(s.last, { t: 30, kind: 'result', text: 'Done the thing' });
+  assert.equal(s.lastT, 40);
+  const [q] = summariseAnnalsDay([rec(30, 'a', 'turn', { tools: 1, failed: 0, soldiers: 0, workMs: 1, result: 'r' }),
+    rec(50, 'a', 'throne', { status: 'asking', enter: true, question: 'Sure?' })], END, END);
+  assert.deepEqual(q.last, { t: 50, kind: 'question', text: 'Sure?' });
+});
+
+test('old day files without turns summarise with zeros and no last; bad turn numbers count as zero', () => {
+  const [old] = summariseAnnalsDay([rec(10, 'a', 'order', { text: 'x' }), rec(12, 'a', 'file', { path: 'a.js' })], END, END);
+  assert.deepEqual([old.toolCount, old.failCount, old.soldierCount, old.workMs, old.last, old.lastT], [0, 0, 0, 0, null, 12]);
+  const [odd] = summariseAnnalsDay([rec(10, 'a', 'turn', { tools: 'x', failed: null, workMs: -5 })], END, END);
+  assert.deepEqual([odd.toolCount, odd.failCount, odd.workMs], [0, 0, 0]);
+});

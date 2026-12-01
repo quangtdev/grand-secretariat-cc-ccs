@@ -12,6 +12,9 @@ function blankScribe(rec) {
     firstT: rec.t,
     orders: [], orderCount: 0, files: [], fileCount: 0, commits: [], commitCount: 0,
     waitedMs: { asking: 0, done: 0 }, tokens: { input: 0, output: 0 }, left: null,
+    // Per-turn rollups (kind `turn`; older days have none): calls, failed calls, sub-agents sent, time at work.
+    toolCount: 0, failCount: 0, soldierCount: 0, workMs: 0,
+    lastT: rec.t, last: null, // `last`: the latest question or result, {t, kind: 'question'|'result', text}
   };
 }
 
@@ -42,6 +45,7 @@ export function summariseAnnalsDay(lines, dayEnd, now) {
     if (!isRecord(rec)) continue;
     let scribe = scribes.get(rec.id);
     if (!scribe) { scribe = blankScribe(rec); scribes.set(rec.id, scribe); seenFiles.set(rec.id, new Set()); }
+    scribe.lastT = Math.max(scribe.lastT, rec.t);
     if (rec.ticket) scribe.ticket = rec.ticket; // the latest name wins (rename)
     if (rec.kind !== 'left') scribe.left = null; // back after a recall
 
@@ -60,11 +64,20 @@ export function summariseAnnalsDay(lines, dayEnd, now) {
       scribe.commitCount += 1;
       if (scribe.commits.length < MAX_COMMITS) scribe.commits.push({ t: rec.t, msg: String(rec.msg || '') });
     } else if (rec.kind === 'throne') {
-      if (rec.enter) { close(rec.id, rec.t); open.set(rec.id, { status: rec.status, t: rec.t }); }
+      if (rec.enter) {
+        close(rec.id, rec.t); open.set(rec.id, { status: rec.status, t: rec.t });
+        if (rec.question) scribe.last = { t: rec.t, kind: 'question', text: String(rec.question) };
+      }
       else if (rec.leave) close(rec.id, rec.t);
     } else if (rec.kind === 'tokens') {
       scribe.tokens.input += (Number(rec.input) || 0) + (Number(rec.cacheRead) || 0) + (Number(rec.cacheWrite) || 0);
       scribe.tokens.output += Number(rec.output) || 0;
+    } else if (rec.kind === 'turn') {
+      scribe.toolCount += Number(rec.tools) || 0;
+      scribe.failCount += Number(rec.failed) || 0;
+      scribe.soldierCount += Number(rec.soldiers) || 0;
+      scribe.workMs += Math.max(0, Number(rec.workMs) || 0);
+      if (rec.result) scribe.last = { t: rec.t, kind: 'result', text: String(rec.result) };
     } else if (rec.kind === 'left') {
       close(rec.id, rec.t);
       scribe.left = rec.t;

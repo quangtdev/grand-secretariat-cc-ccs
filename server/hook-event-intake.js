@@ -41,7 +41,8 @@ function observe(store, id, event, before, { ink, annals, health }) {
         annals.append(kind, scribe, data);
       }
     }
-    health?.onHook(id, event);
+    const turns = health?.onHook(id, event, before, store.statusOf(id)) ?? [];
+    if (annals) for (const { kind, ...data } of turns) annals.append(kind, scribe, data);
     ink?.onHook(id, event).catch((err) => console.error('[ink] read failed:', err.message));
   } catch (err) {
     console.error('[hook] observer failed:', err.message);

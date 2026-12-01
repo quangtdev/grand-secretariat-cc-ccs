@@ -51,3 +51,51 @@ test('a sweep forgets agents that left; a hook for an unknown agent publishes no
   assert.equal(monitor.agents.has('s'), false);
   assert.doesNotThrow(() => monitor.onHook('s', null));
 });
+
+function turnSetup() {
+  const clock = { t: 1000 };
+  const scribe = { id: 's', status: 'idle', statusSince: 0 };
+  const store = { sessions: new Map([['s', scribe]]), annotate() {} };
+  const monitor = new AgentHealthMonitor(store, { now: () => clock.t });
+  // The way the intake drives it: status before, the hook, status after.
+  const send = (event, status) => { const before = scribe.status; scribe.status = status; clock.t += 1000; return monitor.onHook('s', event, before, status); };
+  return { send, monitor };
+}
+const tool = (id, name = 'Bash') => ({ hook_event_name: 'PreToolUse', tool_name: name, tool_use_id: id, tool_input: { command: id } });
+
+test('a turn: order, 3 calls, 1 failure, 1 sub-agent, Stop -> one turn record with the result', () => {
+  const { send, monitor } = turnSetup();
+  assert.deepEqual(send({ hook_event_name: 'SessionStart', source: 'startup' }, 'idle'), []);
+  assert.deepEqual(send({ hook_event_name: 'UserPromptSubmit', prompt: 'go' }, 'working'), []);
+  for (const id of ['a', 'b', 'c']) assert.deepEqual(send(tool(id), 'working'), []);
+  send({ hook_event_name: 'PostToolUseFailure', tool_name: 'Bash', tool_use_id: 'a', error: 'e' }, 'working');
+  send({ hook_event_name: 'SubagentStart', agent_id: 'q' }, 'working');
+  const out = send({ hook_event_name: 'Stop', last_assistant_message: 'All done\nbye' }, 'done');
+  assert.deepEqual(out, [{ kind: 'turn', tools: 3, failed: 1, soldiers: 1, workMs: 6000, result: 'All done' }]);
+  assert.deepEqual(send({ hook_event_name: 'Stop', last_assistant_message: 'again' }, 'done').length, 1); // no spell: result alone still recorded
+  assert.deepEqual(monitor.flush('s'), []);
+});
+
+test('asking splits a turn in two and the sums stay right; background soldiers hold the turn open', () => {
+  const { send } = turnSetup();
+  send({ hook_event_name: 'UserPromptSubmit' }, 'working');
+  send(tool('a'), 'working');
+  const first = send(tool('q', 'AskUserQuestion'), 'asking');
+  assert.equal(first[0].tools, 2);
+  send({ hook_event_name: 'PostToolUse', tool_name: 'AskUserQuestion', tool_use_id: 'q' }, 'working');
+  send(tool('b'), 'working');
+  assert.deepEqual(send({ hook_event_name: 'Stop', last_assistant_message: 'waiting on soldiers' }, 'working'), []); // soldiers still out
+  const last = send({ hook_event_name: 'Stop', last_assistant_message: 'done now' }, 'done');
+  assert.equal(last[0].tools, 1);
+  assert.equal(last[0].result, 'done now');
+});
+
+test('a spell with nothing in it writes nothing; flush writes an open spell once', () => {
+  const { send, monitor } = turnSetup();
+  send({ hook_event_name: 'UserPromptSubmit' }, 'working');
+  assert.deepEqual(send({ hook_event_name: 'Stop' }, 'done'), []);
+  send({ hook_event_name: 'UserPromptSubmit' }, 'working');
+  send(tool('a'), 'working');
+  assert.equal(monitor.flush('s')[0].tools, 1);
+  assert.deepEqual(monitor.flush('s'), []);
+});
