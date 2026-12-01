@@ -1,6 +1,6 @@
 # Codebase Summary
 
-Last updated: 2026-11-14. Branch `feat/ink-annals-idle-scribes` (tip `a505ed6`, base `ddcdbd7`). This branch adds the ink level (context used and tokens per scribe, read from its transcript), the court annals (a per-day chronicle, `GET /api/annals`), the hook intake module, and unit tests run by `npm test`. Master has two commits this branch does not have yet. LOC are `wc -l` on the working tree at `a505ed6`.
+Last updated: 2026-12-01. Branch `feat/responsive-layout`. The Styles, UI, Board and Tests rows were recounted with `wc -l` for the responsive layout work; the Server, Worlds, Scene and Audio rows were not re-measured and still date from the ink and annals work.
 
 ## Totals
 
@@ -12,12 +12,12 @@ Last updated: 2026-11-14. Branch `feat/ink-annals-idle-scribes` (tip `a505ed6`, 
 | Scene (`src/scene/`) | 35 | 4,108 |
 | Audio (`src/audio/`) | 2 | 183 |
 | UI (`src/ui/`) | 22 | 1,759 |
-| Styles (`src/styles/`) | 3 | 721 |
+| Styles (`src/styles/`) | 12 | 1,639 |
 | Tests (`test/`) | 8 | 396 |
 | HTML entry (`index.html`) | 1 | 56 |
 | **Application code and tests** | **192** | **16,411** |
 
-Seven files exceed the 200-line guideline: `src/styles/court-shell.css` (360), `src/main.js` (277), `src/styles/court-dock.css` (294), `server/agent-session-store.js` (300), `src/ui/terminal-panel.js` (253), `src/scene/court-surroundings.js` (230) and `src/scene/desk-porter-crew.js` (227). Every new file on this branch is under 200. Every file under `src/worlds/` is under 200.
+Nine tracked JS or CSS files exceed the 200-line guideline (`wc -l`, responsive layout pass): `src/styles/court-shell.css` (398), `src/main.js` (297), `src/styles/court-dock.css` (294), `server/agent-session-store.js` (307), `src/ui/terminal-panel.js` (291), `src/worlds/world-pack-contract.js` (235), `promo-video/record-promo-takes.js` (233), `src/scene/court-surroundings.js` (230) and `src/scene/desk-porter-crew.js` (227). Every new file on this branch is under 200.
 
 ## Repository tree
 
@@ -115,22 +115,25 @@ A world is the look of one court: lights, buildings, costumes, figure bodies and
 
 | File | Role | LOC |
 |---|---|---|
-| `standup-call-board.js` | `createStandupCallBoard()`: the default board world's `StageDriver`; the call grid (You, one tile per agent in join order, Invite), tiles kept per agent; `sync()` on every feed for joins, leaves and poses, `render()` for text (throttled); `focus`/`release` hand the shared screen on; sets `--call-cols` | 164 |
+| `standup-call-board.js` | `createStandupCallBoard()`: the default board world's `StageDriver`; the call grid (You, one tile per agent in join order, Invite), tiles kept per agent; `sync()` on every feed for joins, leaves and poses, `render()` for text (throttled); `focus`/`release` hand the shared screen on; sets `--call-cols` | 167 |
 | `standup-call-participant-tile.js` | One participant tile: a real button, name, role, ticket, context and guest-count pills, status chip, caption strip with the step or question; `data-deferred` marks a lowered hand; text only through `textContent` | 89 |
 | `standup-call-guest-tiles.js` | Guests (sub-agents) under their lead: up to four mini tiles, then "+N more"; reconciled by sub-agent id | 71 |
 | `standup-call-meeting-header.js` | Meeting header: app name, "your turn" pill with the oldest raised hand, updates waiting, in-call count, call clock (paused while hidden, hh:mm every 15 s under the power saver) | 90 |
 | `standup-call-meeting-text.js` | Pure numbers and words of the header and You tile (who waits, the longest wait); `createCallStartMemory()` (the clock never runs backwards), `updatesLine()` (one or many updates waiting), `columnsFor()` (tile columns by count) | 77 |
 | `standup-call-you-tile.js` | The You tile (the waiting caption, opens the longest wait) and the Invite tile (starts a new agent) | 48 |
-| `standup-call-shared-screen.js` | Shared screen: keeps `.is-sharing-screen` on `#shell`, the presenter's "Sharing screen" chip and the header line; the re-grid itself is CSS, a short crossfade on the swap | 66 |
+| `standup-call-shared-screen.js` | Shared screen: keeps `.is-sharing-screen` on `#shell`, the presenter's "Sharing screen" chip and the header line; the re-grid itself is CSS, a short crossfade on the swap | 67 |
+| `standup-call-shared-screen-view.js` | Pure. `callViewFor()` picks `grid`, `film-strip`, `film-compact` or `film-side` from the main area's size; `measureMainArea()` reads it (the shell minus an open side rail). Thresholds come from `layout-breakpoints.js` | 40 |
+| `standup-call-layout-observer.js` | `watchCallView()`: keeps `data-call-view` on `#shell` in step with the window; one measurement per frame, written only when it changes; `refresh()` for callers that flip the shared screen | 45 |
 | `standup-call-focus-heir.js` | `createFocusHeir()`: where keyboard focus goes when its tile leaves (dismissed, or the presenter returns to the grid): the nearest visible enabled button in a seat that is not leaving, else the header's turn pill; `remember()` is called before the seat goes | 39 |
 | `standup-call-tile-motion.js` | WAAPI motion: join and leave (fade and scale), sent-message flash and laptop ping; crossfades under reduced motion | 32 |
 | `standup-call-seeded-appearance.js` | One id always draws the same person in the same room: body colour, hair, head shape, accessory, backdrop; avoids the status hues | 97 |
 | `standup-call-character-svg.js` | Assembles the SVG character once per agent with every pose inside it | 47 |
 | `standup-call-character-expressions.js` | The seven poses (`POSES`, `poseOf()`: starting, idle, working, asking, parked, done, exited) and the faces | 58 |
 | `standup-call-character-head.js`, `-limbs.js`, `-props.js`, `-rooms.js` | Head and headgear; arms and hands per pose family; chair, desk, laptop, mug, bubbles, camera-off badge; six room backdrops | 81, 39, 60, 82 |
-| `order-rail-board.js` | `createOrderRailBoard()`: the order rail board world's `StageDriver`; stations, docket placement and FLIP, focus kept on re-insert and handed on when a focused docket leaves, station heads (count, oldest wait) | 193 |
+| `order-rail-board.js` | `createOrderRailBoard()`: the order rail board world's `StageDriver`; stations, docket placement and FLIP, focus kept on re-insert and handed on when a focused docket leaves, station heads (count, oldest wait) | 182 |
+| `order-rail-station-heads.js` | Station bookkeeping: `stationOf()` (which station a session stands at), the grouping of a session list by station, and the station head's count, glaze when someone asks, and oldest wait | 35 |
 | `order-rail-docket-card.js` | One docket: markup, in-place patching (status band, step, order, prep cooks, context gauge), the per-agent dye of its clip | 110 |
-| `order-rail-docket-motion.js` | WAAPI motion: station-to-station flight by a clone plus the landing swing, print, spike, step roll, order stamp; reduced motion from `ui/reduced-motion.js` | 127 |
+| `order-rail-docket-motion.js` | WAAPI motion: station-to-station flight by a clone plus the landing swing, print, spike, step roll, order stamp; reduced motion from `ui/reduced-motion.js` | 142 |
 
 ## Scene (`src/scene/`)
 
@@ -194,7 +197,8 @@ The sounds and music are the Huế court's own. A new world reuses them (see [co
 | `apply-vocabulary-to-page.js` | Replaces the neutral placeholders `index.html` carries before boot (empty title and hint) with the active world's words | 14 |
 | `reduced-motion.js` | `still()`: the one `prefers-reduced-motion` reading, shared by the order rail, the standup call and the dock popup | 6 |
 | `dock-popup-close-on-outside-click.js` | Popup mode: a real click outside the popup hides it; a press that becomes a drag, or a click that opens another scribe, does not | 36 |
-| `world-picker.js` | `WorldPicker`: globe button in the rail foot; a popover of radio options (label and one-line note); click, Enter or Space chooses (arrow keys only move); a different world calls `chooseWorld()` and reloads | 80 |
+| `world-picker.js` | `WorldPicker`: globe button in the rail foot; a popover of radio options (label and one-line note); click, Enter or Space chooses (arrow keys only move); a different world calls `chooseWorld()` and reloads | 88 |
+| `world-picker-placement.js` | Pure. Where the world popover goes: above its button when it fits, else on the side with more room, its height capped to that room (it scrolls) | 23 |
 | `power-saver-toggle.js` | `PowerSaverToggle`: leaf button in the rail foot; `aria-pressed`; remembers the choice in `localStorage` (`grand-secretariat:saver`); calls `onChange` at once and once at start | 49 |
 | `roster-rail.js` | `RosterRail`: tally, Summon, History and Annals buttons, roster grouped "Before the throne" and "At their desks" with counts; each row has a live step line (working) or question (before the throne), and the scribe's ink (`~62% ink`) at the end of its meta line | 97 |
 | `overhead-chips.js` | `OverheadChips`: one button per agent plus the summon chip; toast (step and question at rest; order and soldiers on hover or open); per-frame placement without overlap, called only when something moved or every 200 ms | 157 |
@@ -206,7 +210,10 @@ The sounds and music are the Huế court's own. A new world reuses them (see [co
 | `dock-shortcuts.js` | `dockShortcut()` and `attachDockShortcuts()`: Alt+↓ / Alt+↑ (next, previous), Alt+W (longest waiting), Alt+` (close or reopen); capture phase on `window` | 29 |
 | `terminal-panel.js` | `TerminalPanel`: dock with tabs, header (name, meta, two-press Dismiss, close), activity strip, xterm.js bound to one agent's WebSocket. Reports `onTyping` and `onOrder` (Enter after at least three typed characters) | 253 |
 | `terminal-touch-scroll.js` | `enableTerminalTouchScroll(host, term)`: xterm.js 6 has no touch scrolling, so a one-finger vertical drag on the terminal host becomes `term.scrollLines()` (normal buffer, no mouse tracking) or a wheel event xterm reports to a full-screen program; a flick glides. Returns its own remover; a sideways drag is left to the browser (pans a zoomed-in page); `.terminal-host` has `touch-action: pan-x pinch-zoom` |
-| `collapsible-rail-and-resizable-dock.js` | Shell layout controls: hide and show the rail; drag the dock's left edge to resize it (remembered in `localStorage`) | 96 |
+| `collapsible-rail-and-resizable-dock.js` | Shell layout controls: hide and show the rail (hidden at load at 900px and below until the user chooses); drag the dock's left edge to resize it (remembered in `localStorage`) | 100 |
+| `rail-collapsed-decision.js` | Pure. `railCollapsedAtLoad()`: with no stored choice the rail starts hidden at 900px and below; a stored `'1'` is hidden, any other stored value is shown | 10 |
+| `visual-viewport-height.js` | Sets `--app-height` on `<html>` while the on-screen keyboard is up (iOS Safari ignores `interactive-widget`); pinch zoom is ignored; removes the property when the keyboard closes | 48 |
+| `layout-breakpoints.js` | The one registry of layout breakpoints in px, by group (`shell`, `standupCall`, `orderRail`); the stylesheets repeat the values and `test/layout-breakpoints-parity.test.js` keeps them equal | 28 |
 | `history-panel.js` | `HistoryPanel`: dock list of dismissed agents with Recall and Forget | 95 |
 | `deferred-petitions.js` | "Not now": waiting agents (asking, done) the user sent back to their desk. Per-browser keys `id:status:statusSince`, so a deferral lasts one wait; `withDeferrals()` marks the feed with `deferred: true` (then `waitsAtThrone()` is false), `setDeferred()`, `canDefer()` | 46 |
 | `court-annals-panel.js` | `CourtAnnalsPanel`: dock view of one day of the annals, grouped by scribe (dismissed ones included); day arrows; each day is fetched when shown, reopen the panel to refresh | 81 |
@@ -220,14 +227,18 @@ The sounds and music are the Huế court's own. A new world reuses them (see [co
 
 | File | Role | LOC |
 |---|---|---|
-| `court-shell.css` | `:root` tokens, three-column shell, rail (19rem), roster rows with step line, chips, toast (ink material, petition question), petition animation, toast dots, sound toggles and rail-foot buttons, reduced-motion and 820 px rules | 360 |
+| `court-shell.css` | `:root` tokens, three-column shell, rail (19rem), roster rows with step line, chips, toast (ink material, petition question), petition animation, toast dots, sound toggles and rail-foot buttons, reduced-motion and 820 px rules | 398 |
 | `court-dock.css` | Dock: tab strip, header, activity strip (asking strip is glaze), form controls, segments, terminal well, the annals panel (`.annals-*`), 1100 px rule. The `.status-pill` rules are no longer used by the markup | 294 |
 | `world-themes.css` | Per-world shell colours: one block per world that sets its own rail and ink tokens over `court-shell.css`'s `:root`; the Huế worlds have none, the Standup call has a dark one | 83 |
-| `standup-call-board.css` | The Standup call board: dark call-stage tokens, 4:3 camera tiles with name and role pills and the caption strip, status chips, the raised-hand ring, lowered-hand tiles at rest, filmstrip tiles (imports the header and guests file) | 192 |
-| `standup-call-header-and-guests.css` | Meeting header and the guest strip | 68 |
+| `standup-call-board.css` | The Standup call board: dark call-stage tokens, 4:3 camera tiles with name and role pills and the caption strip, status chips, the raised-hand ring, lowered-hand tiles at rest, filmstrip tiles (imports the header and guests file) | 194 |
+| `standup-call-header-and-guests.css` | Meeting header and the guest strip | 66 |
 | `standup-call-characters.css` | Pose visibility and the few cheap loops (blink, sway, typing, cursor); calm under the power saver and reduced motion | 72 |
-| `standup-call-shared-screen.css` | Shared screen: re-places the existing dock on the main stage and the call as a filmstrip, docked mode and windows wider than 1100px only; filmstrip height and icon-only status | 83 |
-| `order-rail-board.css` | The Order rail board: paper/steel tokens, stations with a graphite rail, dockets (clip, status band, tear line, gauge), the petition ring (`::after`), the ticket slot, stacking under a 44rem stage (container query) | 230 |
+| `standup-call-shared-screen.css` | Shared screen: re-places the existing dock on the main stage and the call as a filmstrip, docked mode, main area at least 700 x 480 (`data-call-view`); filmstrip height and icon-only status; 44px touch boxes under a coarse pointer | 118 |
+| `order-rail-board.css` | The Order rail board: paper/steel tokens, the board and its stations with a graphite rail (dockets are in `order-rail-docket-card.css`), the petition ring (`::after`), the ticket slot, stacking under a 44rem stage (container query) | 105 |
+| `order-rail-docket-card.css` | One docket: paper, steel clip, status band, tear line, gauge, petition ring, empty ticket slot; phone density under a 30rem stage. Imported by `order-rail-board.css` | 156 |
+| `standup-call-responsive-grid.css` | The call grid on a narrow stage (`@container stage`, every rule scoped to `[data-call-view="grid"]`): compact two columns under 900px, slim header under 640px, list mode under 480px | 81 |
+| `court-shell-touch-and-safe-area.css` | Touch sizes under `(pointer: coarse)` only: 44px targets for the shell and dock. Loads after `court-dock.css` | 20 |
+| `court-dock-narrow-and-safe-area.css` | Dock on narrow windows and notched phones: safe-area padding, `--app-height`, wrapping header under 1100px, Remove label hidden under 480px | 33 |
 
 Fonts are imported in `src/main.js` from `@fontsource` packages (Be Vietnam Pro 400, 500, 600; JetBrains Mono 400, 700).
 
@@ -246,7 +257,7 @@ Fonts are imported in `src/main.js` from `@fontsource` packages (Be Vietnam Pro 
 
 ## Tests (`test/`)
 
-`npm test` runs `node --test "test/*.test.js"` (Node's built-in runner, no dependencies). The tests cover pure functions only; nothing starts the server or a browser.
+`npm test` runs `node --test "test/*.test.js"` (Node's built-in runner, no dependencies). The tests cover pure functions and the text of the stylesheets; nothing starts the server or a browser.
 
 | File | Covers | LOC |
 |---|---|---|
@@ -255,7 +266,14 @@ Fonts are imported in `src/main.js` from `@fontsource` packages (Be Vietnam Pro 
 | `standup-call-world-pack.test.js` | The pack passes `assertWorldPack`, names its driver, brings every board word; registered first; its icons are valid | 38 |
 | `standup-call-characters.test.js` | Seeded looks are stable and varied, pose mapping, loops off for reduced motion, power saver and petitions, safe SVG markup | 130 |
 | `standup-call-meeting-text.test.js` | Header numbers, the call clock's memory, the update plural, tile columns and the You tile's pick | 85 |
-| `standup-call-filmstrip-fit.test.js` | The filmstrip's budget, read from `standup-call-board.css`: header, 4:3 seat, padding for the rings, a scrollbar | 34 |
+| `standup-call-filmstrip-fit.test.js` | The filmstrip's budget, read from `standup-call-board.css`: header, 4:3 seat, padding for the rings, a scrollbar; the compact and side strips too | 58 |
+| `layout-breakpoints-parity.test.js` | Every width in every stylesheet under `src/styles/` is a registry value of its group, with the same inclusiveness; a width form the parser cannot read fails | 128 |
+| `standup-call-css-scope.test.js` | Grid rules name the grid view; shared-shell selectors are scoped to the world or the call view; list mode orders raised hands by CSS only; touch boxes reach 44px under a coarse pointer only | 81 |
+| `standup-call-shared-screen-view.test.js` | `callViewFor()` matrix and thresholds (equal to the registry values); popup mode and a top-strip rail never leave the grid | 47 |
+| `order-rail-responsive.test.js` | A flight only when both ends are on screen; station grouping keeps list order; order rail files stay under 200 lines | 57 |
+| `visual-viewport-height.test.js` | `--app-height` while the keyboard is up; none without it; pinch zoom ignored; bad input falls back; tracking sets and removes the property | 50 |
+| `world-picker-placement.test.js` | Popover above or below its button, capped to the room; left edge kept inside the window; never a negative cap | 45 |
+| `rail-collapsed-decision.test.js` | No stored choice: hidden at 900px and below, shown above; legacy stored values read as shown | 24 |
 | `ink-left-steps.test.js` | `inkLeftSteps()`: no reading is full, 100 - pct in 5 % steps, clamping, no churn within a step | 26 |
 | `ink-level-text.test.js` | `inkText()`, `inkDetail()`, `formatTokens()` | 30 |
 | `transcript-usage-parse.test.js` | Context and totals per message id, ignored lines, compaction, partial lines, the 1M latch and the env override | 60 |

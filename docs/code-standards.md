@@ -44,7 +44,7 @@ src/
   worlds/          world packs: the contract, the registry, one folder per world (hue-court/, hue-pixel/)
   audio/           Web Audio: cues, music, whisper voice (no audio files)
   ui/              DOM components: rail, chips and toasts, dock (tabs, activity strip, shortcuts, panels)
-  styles/          two CSS files, shared tokens in :root
+  styles/          CSS split by area (court-*, standup-call-*, order-rail-*, world-themes); shell tokens in :root
 index.html         single screen; the dock and stage are empty containers
 ```
 
@@ -129,7 +129,7 @@ The app stays open for hours beside an editor. These rules keep the court cheap 
 
 - Design tokens are CSS custom properties in `:root` in `court-shell.css`. Values are OKLCH for the shell and hex for the scene. The source of truth is [DESIGN.md](../DESIGN.md).
 - Class names are flat and component-based (`.chip`, `.chip-toast`, `.roster-row`, `.dock-tab`, `.dock-activity`). There is no CSS framework or preprocessor.
-- Only two files hold styles. Add new shell rules to the file that owns the area (`court-shell.css` for the shell, rail, stage and chips, `court-dock.css` for the dock).
+- Styles are split by area. Add a rule to the file that owns the area: `court-shell.css` (shell, rail, stage, chips), `court-dock.css` (dock), `court-shell-touch-and-safe-area.css` and `court-dock-narrow-and-safe-area.css` (touch sizes, safe areas, narrow dock), `standup-call-*.css`, `order-rail-*.css`, `world-themes.css`. A width query in a `court-*`, `standup-call-*` or `order-rail-*` file takes its value from `src/ui/layout-breakpoints.js`, which is added there first (DESIGN.md, "Responsive layout").
 - DESIGN.md's Petition Holds Rule allows one loop that calls for attention, the petition pulse (`petition`, infinite, in `court-shell.css`). Ambient life on the stage (the strolling king, birds, koi) may loop in the scene, but it must stop while a petition waits and when reduced motion is on. Those loops live in the scene modules, not in CSS. Never put a loop in the rail, chips or dock.
 - The working toast's three dots also loop (`toast-dot`, infinite, in `court-shell.css`). That is not allowed by DESIGN.md and is listed in [project-roadmap.md](./project-roadmap.md). Do not add another loop.
 
@@ -142,7 +142,7 @@ The app stays open for hours beside an editor. These rules keep the court cheap 
 ## File size
 
 - Guideline: 200 lines per code file (the project's `development-rules.md`).
-- Seven files are over it (`wc -l`, at `a505ed6`): `src/styles/court-shell.css` (360), `src/main.js` (355), `server/agent-session-store.js` (300), `src/ui/terminal-panel.js` (253), `src/styles/court-dock.css` (294), `src/scene/court-surroundings.js` (230) and `src/scene/desk-porter-crew.js` (227). Split them when next edited: the store by concern (PTY lifecycle, persistence, restore, observer data), `main.js` by concern (feed, dock, living court, world loading), the dock stylesheet by part (tabs and activity strip, form, terminal, annals), the shell stylesheet by ground (rail, stage, chips), the surroundings by feature (water, gardens, gate), and the desk crew by job (carry out, carry away, queue).
+- Nine tracked JS or CSS files are over it (`wc -l`, responsive layout pass): `src/styles/court-shell.css` (398), `src/main.js` (297), `server/agent-session-store.js` (307), `src/ui/terminal-panel.js` (291), `src/styles/court-dock.css` (294), `src/worlds/world-pack-contract.js` (235), `promo-video/record-promo-takes.js` (233), `src/scene/court-surroundings.js` (230) and `src/scene/desk-porter-crew.js` (227). Split them when next edited: the store by concern (PTY lifecycle, persistence, restore, observer data), `main.js` by concern (feed, dock, living court, world loading), the dock stylesheet by part (tabs and activity strip, form, terminal, annals), the shell stylesheet by ground (rail, stage, chips), the surroundings by feature (water, gardens, gate), and the desk crew by job (carry out, carry away, queue).
 - The ink branch's new files are all under 200 lines. Keep it that way: the pure helpers (`court-annals-summary.js`, `transcript-usage-parse.js`) stay free of file system and clock access so they can be tested alone.
 - Markdown and JSON are exempt.
 

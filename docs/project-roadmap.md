@@ -1,6 +1,6 @@
 # Project Roadmap
 
-Last updated: 2026-11-14. No dates or milestones are committed in this repository. Everything under "Next steps" is a **proposal**, not a commitment.
+Last updated: 2026-12-01. No dates or milestones are committed in this repository. Everything under "Next steps" is a **proposal**, not a commitment.
 
 ## Status
 
@@ -20,6 +20,7 @@ Last updated: 2026-11-14. No dates or milestones are committed in this repositor
 | 12. Isometric pixel court | Orthographic isometric camera rig, pixel-scaled rendering, sprite figure bodies, per-world frame rates; the pixel Huế court as a second world; review fixes | Done on master (`35ba0ea` to `3c02b13`) |
 | 14. Ink on the stage (P21b) | An ink gauge on every world's workplace: inkstone pool, pixel ink pot, office level strip, feed bucket, fuel cell; engine quantises to 5 % (`src/scene/ink-left-steps.js`), calls `setInk` only on change. Plan: `plans/261114-1414-ink-on-stage/` | Done on `feat/ink-on-stage`; not in master |
 | 13. Ink level and court annals (P21, P22) | Per-scribe context % and tokens from its transcript; a per-day chronicle of every scribe with a dock panel; hook intake moved to its own module; `npm test` for the pure helpers. Plan: `plans/261114-1232-ink-annals-idle-scribes/` | Done on `feat/ink-annals-idle-scribes` (tip `a505ed6` plus the docs commit); not in master. Idle scribes (P24) dropped; scene ink pile deferred (P21b) |
+| 15. Responsive layout | Shell for phones and touch in every world (keyboard height, safe areas, 44px touch targets, rail default); Standup call views by main area and compact or list grid; Order rail stacked heads | Done on `feat/responsive-layout`; phone check pending (see verification gaps) |
 
 ## Done (verified in source at `58292b8`)
 
@@ -75,6 +76,15 @@ Verified in source at `a505ed6`. Tokens only, no cost figures: the ccs profiles 
 
 - **Standup call world, now the default:** a seventh world and the second board (`src/board/standup-call-*.js`, `src/worlds/standup-call/`, app name Sync Room). Every agent is a teammate on a dark video-call tile with a seeded SVG character in seven poses; a raised hand is the petition; sub-agents are guests; a header shows the oldest hand, the updates waiting and the call clock. Clicking a tile shares its terminal on the main stage (docked mode, windows wider than 1100px) and the call shrinks to a filmstrip. Board packs now name their driver (`loadBoard()`). `DEFAULT_WORLD` is `standup-call`: only users with no saved choice move; the globe button brings the Huế court back and remembers it.
 
+## Done on `feat/responsive-layout`
+
+Covered by unit tests in `npm test`: the breakpoint registry and its parity test, the call's view thresholds, the order rail's flight rule, the keyboard height and the world picker's placement. The browser checks of the plan (emulated phones and tablets, touch, console errors) are not recorded in this repository. Real phones are not checked yet.
+
+- **Shell, every world:** one breakpoint registry (`src/ui/layout-breakpoints.js`), checked against every stylesheet by `test/layout-breakpoints-parity.test.js`. The viewport meta sets `viewport-fit=cover` and `interactive-widget=resizes-content`; the shell pads with safe-area insets; `--app-height` follows the visible height while the iOS keyboard is up (`src/ui/visual-viewport-height.js`). Touch targets reach 44px under `(pointer: coarse)` only. The rail starts hidden at 900px and below until the user chooses (`src/ui/rail-collapsed-decision.js`). The world picker opens on the side with room (`src/ui/world-picker-placement.js`).
+- **Standup call:** `#shell[data-call-view]` is set from the main area's size: the grid, or a shared screen with a full, compact or side filmstrip (`src/board/standup-call-shared-screen-view.js`, `src/board/standup-call-layout-observer.js`). In the grid, the stage's width sets a compact grid, a slim header and a list with raised hands first (`src/styles/standup-call-responsive-grid.css`).
+- **Order rail:** on a narrow stage the stations stack and each station head sticks to the top of the board (`src/board/order-rail-station-heads.js`, `src/styles/order-rail-docket-card.css`). A station change that is off-screen crossfades instead of flying.
+- **3D and pixel worlds:** no scene or camera changes. They get the shell changes only.
+
 ## Deviations from the plan
 
 Decided during the build, or not built. None blocks use.
@@ -100,6 +110,7 @@ Decided during the build, or not built. None blocks use.
 | `continue` and `resume` modes verified to the level of CLI arguments | The arguments are correct in the code. A real run against Claude's session list was not recorded |
 | Worlds not compared in a browser | The 3D Huế court was checked against the old figure code by reading (review, "Huế 3D regression check"). No side-by-side browser run is recorded |
 | Pixel court with a real agent | Checked with a headless probe and simulated feed changes (phase-08 report), including the power saver. Not run with a real agent |
+| Phone check not run | The responsive layout has not been checked on a real phone: the soft keyboard (iOS and Android), notch and home bar, and finger resizing of the dock. Plan assumption A6 leaves this to the owner after merge; it does not block merge |
 
 ### Product gaps
 
@@ -114,7 +125,7 @@ Decided during the build, or not built. None blocks use.
 
 | Gap | Detail |
 |---|---|
-| Seven files over 200 lines | `src/styles/court-shell.css` (360), `src/main.js` (277), `server/agent-session-store.js` (300), `src/ui/terminal-panel.js` (253), `src/styles/court-dock.css` (294), `src/scene/court-surroundings.js` (230), `src/scene/desk-porter-crew.js` (227). The new files on the ink branch are all under 200 |
+| Nine files over 200 lines | `src/styles/court-shell.css` (398), `src/main.js` (297), `server/agent-session-store.js` (307), `src/ui/terminal-panel.js` (291), `src/styles/court-dock.css` (294), `src/worlds/world-pack-contract.js` (235), `promo-video/record-promo-takes.js` (233), `src/scene/court-surroundings.js` (230), `src/scene/desk-porter-crew.js` (227). The new files on the responsive layout branch are all under 200 (`wc -l`, tracked JS and CSS) |
 | Looping toast dots | `toast-dot` loops forever while an agent works (1.1 s, infinite). DESIGN.md allows one loop that calls for attention (the petition); the toast dots are not that. Also the toast text is 0.6875rem, below the type ramp |
 | Dead status-pill CSS | `.status-pill` rules remain in `src/styles/court-dock.css`; the markup no longer uses them |
 | Debug global | `window.court` exposes internal state (`src/main.js`). Intended for development only |
@@ -158,6 +169,7 @@ Ordered by suggested priority. Each needs an owner decision before work starts.
 | P9 | Run the untested paths on a real machine (continue, resume, permission prompt, failing launcher) and record results in a report | Verification gaps | None |
 | P10 | Let the terminal panel reconnect after a drop | Reconnect gap | None |
 | P11 | Surface hook delivery failures, for example as a dock note | Silent hook failure | None |
+| P12 | Check the responsive layout on a real phone: iOS and Android keyboard, notch and home bar, finger resizing of the dock and the order rail | Phone check gap | Which phone OS first (iOS uses the `--app-height` path) |
 | P12 | ~~Merge `feat/selectable-world-styles` to master~~: merged (`3c02b13` is in master). The open Low items are listed under the gaps above | Worlds branch | - |
 | P13 | ~~Office, space station and zoo worlds (batch B). Each needs its own audio (the cues and music are the Huế court's), its vocabulary (the court's words in the UI and the stage hint), and a CSS theme layer (the shell's colour tokens are fixed in `court-shell.css`)~~: done, the office, space station and zoo worlds exist with their own audio, vocabulary and theme | New worlds | None |
 | P14 | Isometric 2D variants of the office, space station and zoo worlds, on the existing camera rig | New worlds | After P13 |

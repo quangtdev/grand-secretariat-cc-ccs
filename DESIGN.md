@@ -306,7 +306,53 @@ Overhead chips are absolutely placed each frame at the projected point above a f
 
 Responsive changes:
 - **At 1100px and below** the dock stops taking a column and covers the stage from the right edge at `min(100vw, 44rem)`.
+- **At 900px and below**, at load only, the rail starts hidden. A choice the user made earlier (shown or hidden, stored in localStorage) always wins.
 - **At 820px and below** the rail becomes a wrapping strip across the top (title, tally, Summon, then a roster capped at 9.5rem tall) and the stage hint is hidden.
+- **At 480px and below** the dock header's Remove label is hidden for sight (kept for screen readers), so the buttons fit one row.
+
+### Responsive layout
+
+Every breakpoint lives in `src/ui/layout-breakpoints.js`. Inclusiveness is part of the name: `...AtOrBelow` is `<=`, `...Below` is `<`, `...From` and `...MinWidth` are `>=`.
+
+| Group | Name | px | Measured on |
+|---|---|---|---|
+| shell | `dockOverlayAtOrBelow` | 1100 | window |
+| shell | `railStripAtOrBelow` | 820 | window |
+| shell | `railCollapsedDefaultAtOrBelow` | 900 | window, at load only |
+| shell | `compactDockHeaderAtOrBelow` | 480 | window |
+| standupCall | `filmMinWidth` / `filmMinHeight` | 700 / 480 | main area |
+| standupCall | `filmFullStripFrom` / `filmSideFrom` | 1100 / 1600 | main area |
+| standupCall | `gridCompactBelow` / `headerSlimBelow` / `gridListBelow` | 900 / 640 / 480 | stage container |
+| orderRail | `stackedBelow` / `phoneBelow` | 704 (44rem) / 480 | stage container |
+
+**Three things are measured, and each query uses the one it names:**
+- **Window** (the viewport): the shell's own layout (dock overlay, rail strip, rail default, dock header).
+- **Main area** (the shell minus an open side rail, read in JS by `measureMainArea()`): the standup call's shared-screen view. JS, not CSS, because the shared screen is the stage and reading the stage would feed the answer back into itself.
+- **Stage container** (`@container stage`, the stage's own width): the call grid's modes and the order rail's stacking. It follows the rail, the dock and the window together.
+
+**Rule for new width queries:** add the value to `src/ui/layout-breakpoints.js` first, then the stylesheet. CSS cannot read the registry, so `test/layout-breakpoints-parity.test.js` scans every stylesheet under `src/styles/` and fails when a width in a `@media` or `@container` query is not a value of its file's group (`court-*`, `standup-call-*`, `order-rail-*`). A file with no group and a width query fails too.
+
+**Touch rule:** controls reach 44px (2.75rem) only under `(pointer: coarse)`. A mouse or trackpad keeps the desktop sizes. Where a control must keep its visual size, an invisible `::after` box reaches 44px.
+
+**Viewport:** the page sets `viewport-fit=cover` and `interactive-widget=resizes-content`. The shell and the overlay dock pad with `env(safe-area-inset-*)`. On iOS Safari, `--app-height` (from `visualViewport`, set only while the keyboard is up) replaces `100dvh`.
+
+**Standup call views:** `#shell[data-call-view]` is set from the main area:
+
+| View | When | Look |
+|---|---|---|
+| `grid` | Nothing shared, popup dock, rail as a top strip, or main area under 700 x 480 | The call grid |
+| `film-strip` | Sharing, main area 1100px wide or more | Screen above a 13.25rem strip of 10.5rem tiles |
+| `film-compact` | Sharing, 700 to 1099px wide | Screen above a 10.5rem strip of 7rem tiles |
+| `film-side` | Sharing, 1600px or more and wider than tall | Screen beside a strip column |
+
+The grid modes (`[data-call-view="grid"]` only, by stage width):
+- **Under 900px:** two columns. The You tile and the captions, role, ink and guest chips are hidden (guests become a "+N" count on the lead's tile); a raised hand keeps its question on one line. The Invite tile is hidden while the rail is on screen, since the rail has its own Summon button.
+- **Under 640px:** slim header (app mark, app name, updates line and count hidden).
+- **Under 480px, list mode:** one row per agent, picture and caption collapse into the row. Raised hands come first by CSS `order` alone, so the DOM and the tab order stay in join order. A raised hand's question shows in full.
+
+**Order rail:** under 704px the stations stack, and each head sticks to the top of the scrolling board. Under 480px the dockets are denser. A station change with an end off-screen crossfades at the destination instead of flying.
+
+**Not verified on real devices.** The soft keyboard (iOS and Android), notches and home bars, and finger resizing on a phone have not been checked on hardware. The breakpoint and CSS-scope tests cover the values, not the rendering.
 
 ### Named Rules
 **The Docked, Never Modal Rule.** The terminal and the summon form open in the dock beside the scene. The court stays visible and live while the user types.
@@ -488,7 +534,7 @@ The order rail world (Order rail, web board) follows these rules:
 - **Dockets.** Thermal-white paper (`--paper` oklch(0.992 0.002 240)) with a flat steel clip whose lower lip is the cook's dye (identity, never status), a printed head band carrying the status (graphite for cooking, glaze for needs the chef, jade for order up, bone with danger text and a danger underline for failed, pale for idle), a perforated tear line, the ticket at 1rem 600, repo, the live step or the question, the current order, prep-cook slips, a neutral context gauge. Times are tabular and right-aligned like a receipt total.
 - **Motion.** One authored moment, the docket swing: a docket that changes station is lifted, carried along a short arc over the board (a clone, so the scrolling columns cannot clip it) and swings from its clip as it lands, damped over 0.9s. Supporting moves: a new docket prints out (clip-path feed, 620ms), a dismissed one is spiked (drops and fades, 280ms), a new step rolls up (240ms), a sent order stamps the docket (press + band flash). The board's first fill appears at once. A docket that needs the chef has a glaze ring (`::after`) breathing on a 2.4s cycle until answered: the petition, the only loop. Hover lifts 2px using the `translate` property so it never fights the scripted `transform`. Power saver flies straight, without arc or swing. Reduced motion: every move becomes a crossfade and the ring stays lit.
 - **Focus.** On the light counter the focus ring is graphite (`--lacquer`), not glaze-bright (about 1.3:1 there); the selected docket wears a 3px glaze outline. A focused docket that leaves hands focus to its neighbour.
-- **Narrow stage.** Under a 44rem stage (dock open, phone) the stations stack and the whole board scrolls.
+- **Narrow stage.** Under a 44rem stage (dock open, tablet or phone) the stations stack, each station head sticks to the top of the scrolling board, and the board scrolls as one. Under 30rem (phone) the dockets get tighter. A station change is a flight only when both ends are on screen; otherwise it is a crossfade at the destination. Reduced motion and the power saver follow their own rules above.
 - **Palette.** Graphite rail (`oklch(0.3 0.012 240)`) and cool neutral ink, set in `styles/world-themes.css`; near-neutral hue 240 leaves glaze and jade the only colour on screen. Board tokens (`--paper*`, `--steel-lo`, docket shadows) live in `styles/order-rail-board.css`.
 - **Vocabulary.** The Pass; cook / cooks, prep cook / prep cooks; Clocking in, Station ready, Cooking, Needs the chef, Order up, Failed to clock in; Fire a ticket, Send home. Icons flame (cooking), ticket (needs the chef), bell (order up), knife (prep cooks). Ink: context, `context full` from 85%. Annals: Service log.
 - **Sound.** The office's instruments, rescored: one tap of the bell when a ticket is fired, the pass bell twice for "order up", a stamp when an order is sent.
@@ -500,7 +546,7 @@ The standup call world (Standup call, web board, the default) follows these rule
 - **Tiles are cameras.** Each tile is a 4:3 picture: a seeded person at a desk in a small room (one of six backdrops), the same look for the same agent id. Name and role sit over the picture's lower left as dark pills, with the ticket, repo, context level and guest count; the live step or question runs in a translucent caption strip along the foot. Body colour, hair and room are identity and avoid the hues of glaze, jade and danger (The Same Signal Rule). The caption strip is a translucent dark fill; nothing on the call uses a backdrop blur.
 - **Poses carry the state.** Seven poses, all drawn once and switched by one attribute: joining (rises into the seat), listening (idle), heads down (typing at the laptop), hand raised (arm up, a glaze speech bubble holding the question), has an update (jade card on the laptop), hand lowered (calm, a neutral bubble, still waiting), could not join (camera off badge, bone with danger text). The border and a status chip say the same, so greyscale still reads. - **Lowered hands rest.** A deferred tile (sent back with "Back to the desk") keeps its status chip and label but drops the glaze: a neutral 2px edge, a neutral status pill with its icon, the question strip without its glaze edge, and no ring. A deferred report has no jade edge. Nothing on it calls for attention.
 - **Guests.** Sub-agents are mini tiles under their lead, at most four, then "+N more". They have no terminal, so they are list items, not buttons.
-- **Shared screen: a new layout pattern.** In docked mode, in a window wider than 1100px, opening an agent puts its existing terminal on the main stage and shrinks the call to a filmstrip under it; the presenter's tile wears a "Sharing screen" chip and the header says whose screen it is. Closing the terminal restores the grid. The terminal is the dock itself, moved by CSS only, never a second one. Popup dock mode and narrow windows keep the plain layout. A short crossfade marks the swap, none under reduced motion. The filmstrip is 13.25rem tall, one row of 10.5rem tiles; there the status is the icon alone, its words kept in the chip's tooltip and the tile's label.
+- **Shared screen: a new layout pattern.** In docked mode, with the main area at least 700px wide and 480px tall, opening an agent puts its existing terminal on the main stage and shrinks the call to a filmstrip under it (or beside it on a wide landscape stage); the presenter's tile wears a "Sharing screen" chip and the header says whose screen it is. Closing the terminal restores the grid. The terminal is the dock itself, moved by CSS only, never a second one. Popup dock mode, a rail as a top strip and smaller main areas keep the plain grid. A short crossfade marks the swap, none under reduced motion. The full filmstrip is 13.25rem tall, one row of 10.5rem tiles; between 700 and 1099px it is 10.5rem with 7rem tiles. There the status is the icon alone, its words kept in the chip's tooltip and the tile's label.
 - **Focus.** Keyboard focus is a 2px bone outline, 3px out. The open tile wears a bone ring 6px out, so its focus outline sits 8px out, clear of that ring. The filmstrip's padding holds both rings.
 - **Motion.** A tile fades and scales in when someone joins and out when they leave; a sent message flashes the tile and pings the laptop screen. A raised hand has a glaze ring breathing on a 2.4s cycle until answered: the petition, the only loop that matters, and it keeps breathing under the power saver. Characters blink, sway and type with cheap CSS loops. Blinking and swaying stop while a hand is up (The Petition Holds Rule); all character loops stop under the power saver and under reduced motion. Under reduced motion the ring stays lit and does not breathe.
 - **Vocabulary.** Sync Room; teammate / teammates, guest / guests; Joining, Listening, Heads down, Hand raised, Has an update, Could not join; Invite, Remove from call, Lower their hand, Raise it again. Icons laptop (heads down), hand (hand raised), check (update). Ink: context, `context full` from 85%. Annals: Meeting notes.
