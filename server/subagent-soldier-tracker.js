@@ -5,7 +5,7 @@
 //   PreToolUse Agent      -> a soldier is mustered (keyed by tool_use_id, with its task)
 //   SubagentStart         -> that soldier learns its agent_id
 //   hook with agent_id    -> what that soldier is doing right now
-//   PostToolUse Agent     -> a foreground soldier has reported back
+//   PostToolUse(Failure) Agent -> a foreground soldier has reported back
 //   SubagentStop          -> any soldier (background ones included) has reported back
 //   unknown agent_id      -> a sub-agent we never saw sent out (resumed with SendMessage, or
 //                            its PreToolUse missed): it is enlisted on the spot, as a background
@@ -41,10 +41,11 @@ export function applySubagentHook(soldiers, event) {
   const name = event.hook_event_name;
   const tool = String(event.tool_name || '');
 
-  if (SPAWN_TOOLS.test(tool) && !event.agent_id && (name === 'PreToolUse' || name === 'PostToolUse')) {
+  if (SPAWN_TOOLS.test(tool) && !event.agent_id && (name === 'PreToolUse' || name === 'PostToolUse' || name === 'PostToolUseFailure')) {
     const key = event.tool_use_id;
     if (!key) return soldiers;
-    if (name === 'PostToolUse') {
+    if (name !== 'PreToolUse') {
+      // A failed call (PostToolUseFailure) ends a foreground soldier the same way.
       // An async (background) sub-agent has only been sent off: the tool returns at launch and
       // the sub-agent reports back later with SubagentStop. Recent Claude Code launches agents
       // async by default, without run_in_background in the input, so read the tool response too.

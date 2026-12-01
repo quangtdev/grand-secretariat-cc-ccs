@@ -1,14 +1,14 @@
 // One hook event from an agent, applied to the store (status, question, activity, soldiers),
-// then handed to the two observers: the transcript usage reader (ink) and the annals log.
+// then handed to the observers: the transcript usage reader (ink), the annals log and the health monitor.
 import { statusFromHookEvent } from './claude-hooks-settings.js';
 import { activityFromHookEvent, delegateTaskFromHookEvent, orderFromHookEvent, questionFromHookEvent } from './hook-activity-description.js';
 import { annalsEntriesFromHook } from './court-annals-events.js';
 
 /**
- * `observers` = { ink, annals }, both optional. They never throw into the hook path.
+ * `observers` = { ink, annals, health }, all optional. They never throw into the hook path.
  * Their work is fire-and-forget: the agent's hook curl must not wait on a transcript read.
  */
-export function handleHookEvent(store, id, event, { ink, annals } = {}) {
+export function handleHookEvent(store, id, event, { ink, annals, health } = {}) {
   const before = store.statusOf(id);
   store.noteHookEvent(id, event);
   // Soldiers first, so the end of a turn sees which background soldiers are still out.
@@ -29,10 +29,10 @@ export function handleHookEvent(store, id, event, { ink, annals } = {}) {
     store.setActivity(id, activityFromHookEvent(event), order, delegateTaskFromHookEvent(event));
     if (order !== undefined) store.noteOrderSubmitted(id); // a real prompt, not a task notification
   }
-  observe(store, id, event, before, { ink, annals });
+  observe(store, id, event, before, { ink, annals, health });
 }
 
-function observe(store, id, event, before, { ink, annals }) {
+function observe(store, id, event, before, { ink, annals, health }) {
   try {
     const scribe = store.sessions.get(id);
     if (!scribe) return; // a late hook from a scribe that already left: nothing to record or read
@@ -41,6 +41,7 @@ function observe(store, id, event, before, { ink, annals }) {
         annals.append(kind, scribe, data);
       }
     }
+    health?.onHook(id, event);
     ink?.onHook(id, event).catch((err) => console.error('[ink] read failed:', err.message));
   } catch (err) {
     console.error('[hook] observer failed:', err.message);

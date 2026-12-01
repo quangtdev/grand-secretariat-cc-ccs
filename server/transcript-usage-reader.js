@@ -3,7 +3,7 @@
 // in 1 MB chunks that yield to the event loop; a resumed scribe's old transcript is read once.
 import fs from 'node:fs';
 import { StringDecoder } from 'node:string_decoder';
-import { contextLimitFor, newUsageState, parseUsageLines } from './transcript-usage-parse.js';
+import { contextLimitBasis, contextLimitFor, newUsageState, parseUsageLines } from './transcript-usage-parse.js';
 import { allowedTranscriptPath, claudeProjectsGuard } from './transcript-path-guard.js';
 
 const CHUNK_BYTES = 1_048_576;
@@ -43,6 +43,13 @@ export class TranscriptUsageReader {
     }, wait);
     scribe.timer.unref();
     return Promise.resolve();
+  }
+
+  /** When the transcript was last written (ms), through the checked path only; null when unknown. */
+  async writtenAt(id) {
+    const real = this.scribes.get(id)?.realPath;
+    if (!real) return null;
+    try { return (await fs.promises.stat(real)).mtimeMs; } catch { return null; } // file gone: no tie-break
   }
 
   forget(id) {
@@ -115,7 +122,8 @@ export class TranscriptUsageReader {
     if (!state.contextTokens) return; // no assistant turn yet
     const limit = contextLimitFor(state.contextTokens, state.latched, this.contextLimit);
     const pct = Math.min(100, Math.round((state.contextTokens / limit) * 100));
-    this.store.annotate(id, { ink: { used: state.contextTokens, limit, pct, totals: { ...state.totals } } });
+    const basis = contextLimitBasis(state.contextTokens, state.latched, this.contextLimit);
+    this.store.annotate(id, { ink: { used: state.contextTokens, limit, pct, basis, totals: { ...state.totals } } });
   }
 
   #reportTokens(id, scribe) {

@@ -82,3 +82,16 @@ test('/clear (new transcript path) drops the old ink level until the new convers
     assert.equal(annotations.at(-1), null);
   } finally { reader.forget('s'); fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('ink carries how the window is known; writtenAt reads the checked transcript mtime only', async () => {
+  const { dir, file, annotations, reader } = setup();
+  try {
+    assert.equal(await reader.writtenAt('s'), null); // nothing read yet
+    fs.writeFileSync(file, msg('a', usage(1000, 10)));
+    await reader.onHook('s', { hook_event_name: 'Stop', transcript_path: file });
+    assert.equal(annotations.at(-1).basis, 'assumed');
+    assert.equal(await reader.writtenAt('s'), fs.statSync(file).mtimeMs);
+    fs.rmSync(file);
+    assert.equal(await reader.writtenAt('s'), null);
+  } finally { reader.forget('s'); fs.rmSync(dir, { recursive: true, force: true }); }
+});

@@ -89,7 +89,7 @@ async function summon(store, body) {
 }
 
 /** Returns a request handler; it answers true when it handled the request. */
-/** `observers` = { ink, annals }: passed through to the hook intake. */
+/** `observers` = { ink, annals, health }: passed through to the hook intake. */
 export function createApiHandler(store, token, observers = {}) {
   const feeds = new Set(); // open SSE responses
   const broadcast = () => {

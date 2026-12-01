@@ -24,6 +24,12 @@ export function contextLimitFor(used, latched, envLimit = 0) {
   return latched || used > BASE_CONTEXT_LIMIT ? WIDE_CONTEXT_LIMIT : BASE_CONTEXT_LIMIT;
 }
 
+/** How the window size is known: 'set' (env), 'seen' (more than 200k was used) or 'assumed' (the 200k default). */
+export function contextLimitBasis(used, latched, envLimit = 0) {
+  if (envLimit > 0) return 'set';
+  return latched || used > BASE_CONTEXT_LIMIT ? 'seen' : 'assumed';
+}
+
 function applyAssistantLine(state, line) {
   let entry;
   try { entry = JSON.parse(line); } catch { return; } // malformed or half-written: ignore

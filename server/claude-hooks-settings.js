@@ -30,6 +30,8 @@ export function writeHooksSettingsFile() {
       UserPromptSubmit: [hook],
       PreToolUse: [hook],
       PostToolUse: [hook],
+      // A failed call ends its step too; it also feeds the failure count (see agent-health-marks.js).
+      PostToolUseFailure: [hook],
       Notification: [hook],
       Stop: [hook],
       // Sub-agents: each one is shown as a soldier beside its agent (see subagent-soldier-tracker.js).
@@ -66,6 +68,8 @@ function rawStatusFromHookEvent(event, current) {
     case 'UserPromptSubmit': return 'working';
     case 'PreToolUse': return BLOCKING_TOOLS.test(event.tool_name || '') ? 'asking' : 'working';
     case 'PostToolUse': return 'working';
+    // An abort (the user's Esc) is not work going on; an error the tool reported is.
+    case 'PostToolUseFailure': return event.is_interrupt === true ? null : 'working';
     case 'Stop': return 'done';
     case 'Notification': {
       const kind = event.notification_type || '';
