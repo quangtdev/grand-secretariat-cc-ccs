@@ -9,6 +9,7 @@ import { listRepositories } from './repository-scanner.js';
 import { listFolder, resolveFolder } from './folder-browser.js';
 import path from 'node:path';
 import { maintenanceInfo, startMaintenance } from './app-maintenance.js';
+import { cleanLinkUrl, isCallerAtThisMachine, openInDefaultBrowser } from './open-link-in-default-browser.js';
 
 const MAX_BODY = 1_000_000;
 
@@ -126,6 +127,13 @@ export function createApiHandler(store, token, observers = {}) {
         if (!/^application\/json/.test(req.headers['content-type'] || '')) return send(res, 415, { error: 'JSON only' }), true;
         const result = await startMaintenance(url.pathname.split('/')[3]);
         send(res, result.ok ? 202 : result.code, result);
+      } else if (route === 'POST /api/open-link') {
+        // A link clicked in a terminal: open it in the user's own browser, not the app's profile.
+        if (!/^application\/json/.test(req.headers['content-type'] || '')) return send(res, 415, { error: 'JSON only' }), true;
+        const link = cleanLinkUrl((await readJson(req))?.url);
+        if (!link) return send(res, 400, { error: 'Only http and https links can be opened.' }), true;
+        // From another device the page opens the link itself: `opened: false` tells it to.
+        send(res, 200, { opened: isCallerAtThisMachine(req) && await openInDefaultBrowser(link) });
       } else if (route === 'GET /api/annals') {
         const answer = await annalsResponse(url.searchParams.get('day'));
         send(res, answer.code, answer.body);

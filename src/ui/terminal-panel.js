@@ -3,7 +3,7 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebglAddon } from '@xterm/addon-webgl';
 import '@xterm/xterm/css/xterm.css';
-import { dismissAgent, renameAgent, terminalSocketUrl } from '../api-client.js';
+import { dismissAgent, openLinkOnThisMachine, renameAgent, terminalSocketUrl } from '../api-client.js';
 import { words } from '../worlds/world-vocabulary.js';
 import { ICONS, escapeHtml, tailOfPath } from '../status-vocabulary.js';
 import { dockModeToggleHtml } from './dock-popup-or-docked-presentation.js';
@@ -20,6 +20,20 @@ const THEME = {
   red: '#e0604c', green: '#7fc4a4', yellow: '#e3a72b', blue: '#7fa3d6',
   magenta: '#c48fb0', cyan: '#79b8bd', white: '#d6ccb8', brightWhite: '#fbf5e6',
 };
+
+/**
+ * A link the agent printed was clicked. The app window has its own browser profile, signed in
+ * to nothing, so the server is asked to open the link in the machine's default browser instead.
+ * From another device (or if that fails) the page opens it itself, in a new tab.
+ */
+let serverOpensLinks = true; // false once the server has said this page is on another device
+
+async function openTerminalLink(uri) {
+  if (!/^https?:\/\//i.test(uri)) return; // file:, javascript: and the like are never followed
+  // Asking first costs the click its "user gesture" in strict browsers, so ask only while it may help.
+  if (serverOpensLinks) serverOpensLinks = await openLinkOnThisMachine(uri).then((answer) => answer.opened, () => false);
+  if (!serverOpensLinks) window.open(uri, '_blank', 'noopener');
+}
 
 export class TerminalPanel {
   /**
@@ -90,6 +104,7 @@ export class TerminalPanel {
       // dock's shortcut key, so it is often still down on a click, and one Left arrow on an
       // empty prompt makes Claude Code move the session to the background and show its agents view.
       altClickMovesCursor: false,
+      linkHandler: { activate: (_event, uri) => openTerminalLink(uri) },
     });
     const fit = new FitAddon();
     term.loadAddon(fit);

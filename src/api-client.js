@@ -39,6 +39,9 @@ export const fetchAppInfo = () => request('GET', '/api/app');
 /** @param {'restart' | 'update' | 'pull'} action */
 export const runAppAction = (action) => request('POST', `/api/app/${action}`, {});
 
+/** Asks the server to open a link in the machine's default browser; `opened` is false from another device. */
+export const openLinkOnThisMachine = (url) => request('POST', '/api/open-link', { url });
+
 export function terminalSocketUrl(id) {
   const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
   return `${scheme}://${location.host}/ws/term/${id}`;
