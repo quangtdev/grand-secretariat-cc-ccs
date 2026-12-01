@@ -5,7 +5,7 @@
 // so the motion layer can fly them (order-rail-docket-motion.js).
 import { words } from '../worlds/world-vocabulary.js';
 import { applyVocabularyToPage } from '../ui/apply-vocabulary-to-page.js';
-import { ICONS, escapeHtml, formatElapsed, waitingFirst } from '../status-vocabulary.js';
+import { ICONS, escapeHtml, waitingFirst } from '../status-vocabulary.js';
 import { createDocket, patchDocket } from './order-rail-docket-card.js';
 import { glide, measure, print, rollStep, spike, stamp } from './order-rail-docket-motion.js';
 import { groups, stationOf, updateHeads } from './order-rail-station-heads.js';
@@ -133,7 +133,7 @@ export function createOrderRailBoard({ world, handlers }) {
   setInterval(() => { // keep the elapsed times fresh
     for (const session of sessions) {
       const docket = dockets.get(session.id);
-      if (docket) docket.querySelector('.docket-time').textContent = formatElapsed(session.statusSince);
+      if (docket) patchDocket(docket, session, boardWords); // times, and the elapsed values of health marks
     }
     refreshHeads();
   }, 30_000);

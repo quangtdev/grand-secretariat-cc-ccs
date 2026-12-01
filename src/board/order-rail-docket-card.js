@@ -4,6 +4,8 @@
 import { words, counted } from '../worlds/world-vocabulary.js';
 import { activityText, stepLine } from '../ui/activity-text.js';
 import { inkDetail, inkText, LOW_AT } from '../ui/ink-level-text.js';
+import { compactMarks, marksTitle } from '../ui/health-mark-text.js';
+import { setMarksInline } from '../ui/health-marks-inline-html.js';
 import { ICONS, escapeHtml, formatElapsed, statusOf } from '../status-vocabulary.js';
 
 // Six muted dyes, one per agent by a hash of its id: the clip colour tells neighbours apart.
@@ -30,6 +32,7 @@ export function createDocket(session) {
       <span class="docket-ticket"></span>
       <span class="docket-repo"></span>
       <span class="docket-step"><span class="docket-step-text"></span></span>
+      <span class="docket-health" hidden></span>
       <span class="docket-order"></span>
       <span class="docket-preps"></span>
     </span>
@@ -65,6 +68,9 @@ export function patchDocket(docket, session, boardWords) {
   part(docket, 'step').hidden = !step;
   const stepChanged = setText(part(docket, 'step-text'), step) && Boolean(step);
 
+  const marks = compactMarks(session, words); // only while it works: the band's status stays the only signal otherwise
+  setMarksInline(part(docket, 'health'), marks, { showShort: true });
+
   const order = part(docket, 'order');
   order.hidden = !session.order;
   if (session.order && order.dataset.text !== session.order) {
@@ -98,7 +104,7 @@ export function patchDocket(docket, session, boardWords) {
     setText(part(docket, 'ink'), inkText(ink, words));
   }
 
-  const hint = [session.order && `${boardWords.order}: ${session.order}`, step, session.repo, inkDetail(ink, words)].filter(Boolean).join('\n');
+  const hint = [session.order && `${boardWords.order}: ${session.order}`, step, session.repo, inkDetail(ink, words), marksTitle(marks)].filter(Boolean).join('\n');
   if (docket.title !== hint) docket.title = hint;
   return { stepChanged };
 }

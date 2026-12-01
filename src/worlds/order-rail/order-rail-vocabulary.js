@@ -63,6 +63,17 @@ export const orderRailVocabulary = {
   inkWord: 'context', // "~62% context": context used by a cook
   inkLowWord: 'context full', // from 85%: the wording changes, never the colour
   inkLabel: 'Context', // lead of the tooltip with absolute tokens
+  markLongStep: 'long cook', // health marks: short labels of possible trouble (ui/health-mark-text.js), never status words
+  markQuiet: 'gone quiet',
+  markRepeat: 'refiring',
+  markFailures: 'sent back',
+  recapCopy: 'Copy as Markdown', // the recap buttons (ui/session-recap-markdown.js); the Markdown itself is plain English
+  recapCopyDay: 'Copy the service log',
+  recapCopied: 'Copied',
+  recapEmpty: 'Nothing recorded for this cook today.',
+  recapCopyToday: 'Copy as Markdown (today)',
+  recapFailed: 'Could not copy the recap',
+  recapClose: 'Close',
   annalsTitle: 'Service log',
   annalsTip: 'Service log: what every cook did, day by day',
   annalsLead: 'What every cook was asked, changed and committed on this day, those sent home included.',

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { contextLimitFor, newUsageState, parseUsageLines } from '../server/transcript-usage-parse.js';
+import { contextLimitBasis, contextLimitFor, newUsageState, parseUsageLines } from '../server/transcript-usage-parse.js';
 
 const line = (id, usage, extra = {}) => `${JSON.stringify({
   type: 'assistant', message: { id, model: 'claude-opus-5-5', usage: { input_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, output_tokens: 0, ...usage } }, ...extra,
@@ -57,4 +57,11 @@ test('a long line arriving in many newline-free pieces is parsed once it ends', 
   assert.equal(state.contextTokens, 0);
   parseUsageLines('\n', state);
   assert.equal(state.contextTokens, 42);
+});
+
+test('window basis: env = set, more than 200k seen or latched = seen, otherwise assumed', () => {
+  assert.equal(contextLimitBasis(10, false, 500_000), 'set');
+  assert.equal(contextLimitBasis(250_000, false, 0), 'seen');
+  assert.equal(contextLimitBasis(10, true, 0), 'seen');
+  assert.equal(contextLimitBasis(10, false, 0), 'assumed');
 });

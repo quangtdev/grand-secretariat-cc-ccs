@@ -63,6 +63,17 @@ export const officeVocabulary = {
   inkWord: 'context', // "~62% context" in the rail and dock: context used by a scribe
   inkLowWord: 'context full', // from 85%: the wording changes, never the colour
   inkLabel: 'Context', // lead of the tooltip with absolute tokens
+  markLongStep: 'long task', // health marks: short labels of possible trouble (ui/health-mark-text.js), never status words
+  markQuiet: 'gone quiet',
+  markRepeat: 'repeating',
+  markFailures: 'failed',
+  recapCopy: 'Copy as Markdown', // the recap buttons (ui/session-recap-markdown.js); the Markdown itself is plain English
+  recapCopyDay: 'Copy the daily log',
+  recapCopied: 'Copied',
+  recapEmpty: 'Nothing recorded for this employee today.',
+  recapCopyToday: 'Copy as Markdown (today)',
+  recapFailed: 'Could not copy the recap',
+  recapClose: 'Close',
   annalsTitle: "Daily log", // panel name, rail book button and tooltip
   annalsTip: "Daily log: what every employee did, day by day",
   annalsLead: "What every employee was asked, changed and committed on this day, those let go included.",

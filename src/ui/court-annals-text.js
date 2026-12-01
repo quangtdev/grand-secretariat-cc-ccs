@@ -13,7 +13,7 @@ export function formatWaited(ms) {
   return minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h ${pad(minutes % 60)}m`;
 }
 
-/** "3 orders · 12 files · 2 commits · waited 1h 05m · 1.4M tokens"; parts that are zero are left out. */
+/** "3 orders · 12 files · 2 commits · 142 tool calls (4 failed) · 2 sub-agents · waited 1h 05m · 1.4M tokens"; parts that are zero are left out. */
 export function annalsCounts(scribe) {
   const waited = formatWaited((scribe.waitedMs?.asking || 0) + (scribe.waitedMs?.done || 0));
   const tokens = (scribe.tokens?.input || 0) + (scribe.tokens?.output || 0);
@@ -21,6 +21,8 @@ export function annalsCounts(scribe) {
     scribe.orderCount && plural(scribe.orderCount, 'order'),
     scribe.fileCount && plural(scribe.fileCount, 'file'),
     scribe.commitCount && plural(scribe.commitCount, 'commit'),
+    scribe.toolCount && `${plural(scribe.toolCount, 'tool call')}${scribe.failCount ? ` (${scribe.failCount} failed)` : ''}`,
+    scribe.soldierCount && plural(scribe.soldierCount, 'sub-agent'),
     waited && `waited ${waited}`,
     tokens && `${formatTokens(tokens)} tokens`,
   ].filter(Boolean).join(' · ');

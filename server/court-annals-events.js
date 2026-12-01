@@ -1,7 +1,7 @@
 // Pure: which annals entries a hook event (and the status change it caused) is worth.
 // An entry is {kind, ...data}; court-annals-log.js adds time, scribe and repository.
 import path from 'node:path';
-import { orderFromHookEvent } from './hook-activity-description.js';
+import { orderFromHookEvent, questionFromHookEvent } from './hook-activity-description.js';
 
 export const ORDER_MAX = 200;
 const THRONE = new Set(['asking', 'done']);
@@ -62,7 +62,11 @@ export function annalsEntriesFromHook(event, before, after, repo) {
   }
   if (before !== after) {
     if (THRONE.has(before)) entries.push({ kind: 'throne', status: before, leave: true });
-    if (THRONE.has(after)) entries.push({ kind: 'throne', status: after, enter: true });
+    if (THRONE.has(after)) {
+      // What a scribe at the throne asks, so a recap can say what was waiting for the user.
+      const question = after === 'asking' && !event.agent_id ? questionFromHookEvent(event) : undefined;
+      entries.push({ kind: 'throne', status: after, enter: true, ...(question && { question }) });
+    }
   }
   return entries;
 }

@@ -19,6 +19,9 @@
     padding: 1rem 1rem 2.5rem;
   }
   [data-call-view="grid"] :is(.call-activity, .call-role, .call-ink, .call-guests, .call-seat-you) { display: none; }
+  /* Health marks: icons only on a small tile (the numbers stay in the tooltip); the status chip gives way. */
+  [data-call-view="grid"] .call-health .health-value { display: none; }
+  [data-call-view="grid"] .call-tile:has(.call-health:not([hidden])) .call-status { max-width: calc(100% - 4.5rem); }
   /* Except a question that needs an answer: its strip stays, one line with an ellipsis (the tooltip and the
    * header pill carry the rest). `:where` keeps this as light as the hiding above, so the list rules still win. */
   [data-call-view="grid"] :where(.call-tile[data-status="asking"]:not([data-deferred])) .call-activity:not(:empty) { display: block; white-space: nowrap; text-overflow: ellipsis; }
@@ -67,6 +70,10 @@
   [data-call-view="grid"] :is(.call-picture, .call-caption) { display: contents; }
   [data-call-view="grid"] .call-picture > .ch { position: static; grid-area: pic; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 0.5rem; background: var(--call-tile-dim); }
   [data-call-view="grid"] .call-status { position: static; grid-area: status; justify-self: start; }
+  /* The health pill (court-health-marks.css) joins the status line, at its end. */
+  [data-call-view="grid"] .call-picture > .call-health { position: static; grid-area: status; justify-self: end; }
+  [data-call-view="grid"] .call-health .health-value { display: inline; }
+  [data-call-view="grid"] .call-tile:has(.call-health:not([hidden])) .call-status { max-width: calc(100% - 5.5rem); }
   [data-call-view="grid"] .call-name-row { grid-area: name; padding: 0; }
   [data-call-view="grid"] .call-name-row .call-chip { padding: 0; background: transparent; line-height: 1.5rem; }
   [data-call-view="grid"] .call-name { font-size: 0.9375rem; }

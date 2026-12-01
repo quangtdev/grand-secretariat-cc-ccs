@@ -44,6 +44,12 @@ export const ICONS = {
   knife: svg('<path d="M2.500 13.500 11 5"/><path d="M11 5 13.500 2.500c.6 2.300-.3 4.500-2.300 6L9 6.900"/><path d="m4 12 1.300 1.300"/>'),
   seat: svg('<path d="M4.500 2.500v11"/><path d="M4.500 8.500h7v5"/><path d="M4.500 8.500 5.500 5.500h5"/>'),
   leave: svg('<path d="M6.500 2.500h-3a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3"/><path d="M6.500 8h7"/><path d="m10.500 5 3 3-3 3"/>'),
+  copy: svg('<rect x="5.500" y="5.500" width="8" height="8" rx="1.500"/><path d="M10.500 3.500v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6.500a1 1 0 0 0 1 1h.500"/>'),
+  // Health marks (ui/health-mark-text.js): hints that something may be wrong, never a status.
+  hourglass: svg('<path d="M4.500 2.500h7M4.500 13.500h7"/><path d="M5.500 2.500c0 3 2.500 4 2.500 5.500S5.500 10.500 5.500 13.500M10.500 2.500c0 3-2.500 4-2.500 5.500s2.500 2.500 2.500 5.500"/>'),
+  flatline: svg('<path d="M1.500 8h2l1.500-3.500 1.500 7L7.500 8h7"/>'),
+  repeat: svg('<path d="M3 6h9.500"/><path d="m10 3.500 2.500 2.500L10 8.500"/><path d="M13 10H3.500"/><path d="m6 7.500-2.500 2.500L6 12.500"/>'),
+  misfire: svg('<path d="M2 8h3.500M10.500 8h3"/><path d="m11.500 5.500 2.500 2.500-2.500 2.500"/><path d="M8.500 4.500 7 8l2 .5-1.500 3.500"/>'),
 };
 
 const DEFAULT_ICON = { starting: 'arrive', idle: 'wait', working: 'brush', asking: 'scroll', done: 'seal', exited: 'close' };

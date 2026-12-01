@@ -1,6 +1,6 @@
 # System Architecture
 
-Last updated: 2026-11-14. Describes branch `feat/ink-annals-idle-scribes` at `a505ed6`, on top of `ddcdbd7` (world packs, the world picker, the isometric 2D camera, the pixel Huế court, the power saver). This branch adds the ink level and the court annals, both fed by the hook events.
+Last updated: 2026-12-01. Describes branch `feat/agent-health-context-and-recap`. This branch adds agent health marks (`server/agent-health-*.js`), the `PostToolUseFailure` hook, the annals `turn` and `question` records, the session recap and the ink `basis`. The ink level and the court annals came before it (`feat/ink-annals-idle-scribes`).
 
 One Node process runs the HTTP API, the terminal WebSocket bridge, and the web UI (Vite middleware in dev, `sirv` over `dist/` in production). The same process owns one pseudo-terminal (PTY) per agent. The browser renders those agents as a court (the Standup call board by default; the 3D Huế court, an isometric pixel court and other worlds on choice; see [World packs and boot](#world-packs-and-boot)), shows what each is doing in the rail, the chips and the dock, and streams the real terminal of the one the user opens.
 
@@ -35,6 +35,7 @@ flowchart LR
     Intake["hook-event-intake.js applies one hook event"]
     Ink["transcript-usage-reader.js ink level"]
     Annals["court-annals-log.js per-day chronicle"]
+    Health["agent-health-monitor.js health marks and turns"]
   end
   Agent["Claude Code in a PTY (via ccs when installed)"]
   Transcript[("Claude transcript JSONL under projects/")]
@@ -54,6 +55,9 @@ flowchart LR
   Intake --> Store
   Intake -- "transcript_path" --> Ink
   Intake -- "entries" --> Annals
+  Intake -- "observer" --> Health
+  Health -- "annotate health" --> Store
+  Health -- "turn entries" --> Annals
   Ink -- "reads from offset" --> Transcript
   Ink -- "annotate ink" --> Store
   Annals -. "annals/YYYY-MM-DD.jsonl" .-> State
@@ -64,20 +68,25 @@ flowchart LR
 
 | Module | Responsibility | Lines |
 |---|---|---|
-| `server/index.js` | Entry point. Access token, Vite or `sirv`, request routing, `SIGINT`/`SIGTERM` handling | 83 |
+| `server/index.js` | Entry point. Access token, Vite or `sirv`, request routing, `SIGINT`/`SIGTERM` handling | 97 |
 | `server/config.js` | All env-var configuration and fixed constants | 60 |
 | `server/agent-launcher-detection.js` | Chooses `ccs` and its profiles, or plain `claude`, when nothing is configured | 41 |
-| `server/agent-session-store.js` | Agent records, PTY lifecycle, scrollback, status, activity, question, state file; `annotate()` for observer data (ink); `left` event | 300 |
-| `server/claude-hooks-settings.js` | Writes the hooks settings file; maps hook events to status | 80 |
+| `server/agent-session-store.js` | Agent records, PTY lifecycle, scrollback, status, activity, question, state file; `annotate()` for observer data (ink); `left` event | 307 |
+| `server/claude-hooks-settings.js` | Writes the hooks settings file (nine hooks, see Data flow); maps hook events to status | 84 |
 | `server/hook-activity-description.js` | Maps hook events to the order, the current step and the question | 106 |
 | `server/subagent-soldier-tracker.js` | Sub-agents (soldiers) per agent, from hook events | 112 |
-| `server/http-api-routes.js` | `/api/*` routes, Host/Origin and token checks, SSE feed, `GET /api/annals`; the hook route hands each event to `hook-event-intake.js` | 164 |
-| `server/hook-event-intake.js` | One hook event: applies it to the store, then gives it to the ink reader and the annals log (fire-and-forget) | 48 |
-| `server/transcript-usage-reader.js`, `server/transcript-usage-parse.js` | Ink level: reads each scribe's transcript from its last offset (async, 1 MB chunks), keeps the context and token totals; the parser is pure | 124, 59 |
-| `server/court-annals-log.js`, `server/court-annals-events.js` | Annals writer: one JSONL file per local day, queued writes, pruning; the pure rule for which hook events are worth a line | 65, 66 |
-| `server/court-annals-summary.js`, `server/court-annals-reader.js` | Annals reader: one day's lines to a per-scribe chronicle (pure), and `GET /api/annals` with the day checks | 76, 54 |
-| `src/ui/ink-level-text.js`, `src/ui/court-annals-text.js` | Pure wording for the ink level (`~62% ink`) and the annals (counts, wait, day label), shared by every world | 30, 40 |
-| `src/ui/court-annals-panel.js` | Dock view of the annals: one day, grouped by scribe, day arrows | 81 |
+| `server/http-api-routes.js` | `/api/*` routes, Host/Origin and token checks, SSE feed, `GET /api/annals`; the hook route hands each event to `hook-event-intake.js` | 181 |
+| `server/hook-event-intake.js` | One hook event: applies it to the store, then gives it to the ink reader, the annals log and the health monitor (fire-and-forget) | 50 |
+| `server/agent-health-monitor.js` | `AgentHealthMonitor`: each agent's health state; publishes `health` to the feed when it changes, sweeps every 10 s, writes the `turn` records of finished working spells | 114 |
+| `server/agent-health-marks.js` | Pure. Marks from hook events (long step, quiet, repeat, failures) and their thresholds; no clock or file access inside | 114 |
+| `server/agent-health-repeat-detector.js`, `server/agent-health-turn-rollup.js` | Pure. Repeated calls per actor (last 12 calls); one working spell as a `turn` record, with the final answer's first line | 36, 27 |
+| `server/transcript-usage-reader.js`, `server/transcript-usage-parse.js` | Ink level: reads each scribe's transcript from its last offset (async, 1 MB chunks), keeps the context and token totals and the window `basis`; the parser is pure | 137, 68 |
+| `server/court-annals-log.js`, `server/court-annals-events.js` | Annals writer: one JSONL file per local day, queued writes, pruning; the pure rule for which hook events are worth a line | 66, 72 |
+| `server/court-annals-summary.js`, `server/court-annals-reader.js` | Annals reader: one day's lines to a per-scribe chronicle (pure), and `GET /api/annals` with the day checks | 89, 54 |
+| `src/ui/ink-level-text.js`, `src/ui/court-annals-text.js` | Pure wording for the ink level (`~62% ink`, and the window note when assumed or set) and the annals (counts, wait, day label), shared by every world | 32, 42 |
+| `src/ui/court-annals-panel.js` | Dock view of the annals: one day, grouped by scribe, day arrows, Copy as Markdown per scribe and per day | 108 |
+| `src/ui/health-mark-text.js`, `src/ui/health-marks-inline-html.js`, `src/ui/dock-health-marks.js` | Health marks: pure words and icons from `session.health` (`compactMarks()` for compact surfaces), inline markup for the rail and docket, and the dock's mark buttons with tips | 48, 27, 66 |
+| `src/ui/session-recap-markdown.js`, `src/ui/copy-text-to-clipboard.js`, `src/ui/dock-recap-button.js` | Session recap: pure Markdown of a scribe's or a day's annals; copy with clipboard, `execCommand` and dialog fallbacks; the dock header's Copy button | 103, 64, 47 |
 | `server/terminal-websocket-bridge.js` | `/ws/term/<id>` upgrade, I/O between socket and PTY | 48 |
 | `server/repository-scanner.js` | Finds git repositories (4 levels deep, 30 s cache) | 51 |
 | `src/main.js` | Composition root: loads the chosen world, picks its stage driver, wires the feed to the stage, roster, dock, audio and the power saver; the Alt shortcuts | 277 |
@@ -160,19 +169,20 @@ The user switches worlds from the globe button in the rail foot (`src/ui/world-p
 6. The browser opens that agent's terminal once its id appears in the feed, and its porters carry its desk out (see [Desks on demand](#desks-on-demand-the-porter-crew)).
 
 ### Status, activity and question from hooks
-1. Each agent's settings file registers six hooks: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Notification`, `Stop`. Each runs `curl` with the agent's `GRAND_SECRETARIAT_ID` and token, and ignores failures.
+1. Each agent's settings file registers nine hooks: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `Notification`, `Stop`, `SubagentStart` and `SubagentStop`. `PostToolUseFailure` is the newest; an agent started before it was added sends none until it is respawned. Each runs `curl` with the agent's `GRAND_SECRETARIAT_ID` and token, and ignores failures.
 2. `POST /api/hook/<id>` calls `handleHookEvent()` (`server/hook-event-intake.js`), which runs `noteHookEvent()` (resume bookkeeping), then:
    - `statusFromHookEvent()` sets the status. A sub-agent's event (one with `agent_id`) does not change the status while its master is asking, so a soldier still at work cannot lift the petition.
    - If the agent is asking, `questionFromHookEvent()` gives the question (80 characters at most), and `setQuestion()` stores it. A notification never replaces a question already set by `AskUserQuestion`.
    - For the agent's own events only, `activityFromHookEvent()` and `orderFromHookEvent()` set the step and the order.
    - `applySoldierHook()` updates the sub-agents.
 3. `setStatus()`, `setQuestion()` and `setActivity()` emit `change` only when the value changes. The SSE feed then pushes the new list.
-4. After the store is updated, two observers get the event. Both are fire-and-forget: the hook's reply (`200`) never waits for them, and an observer error is logged and not thrown.
+4. After the store is updated, three observers get the event. All are fire-and-forget: the hook's reply (`200`) never waits for them, and an observer error is logged and not thrown.
    - Annals: `annalsEntriesFromHook()` decides which lines the event is worth, and `CourtAnnalsLog.append()` writes them (see [Court annals](#court-annals)).
    - Ink: the event's `transcript_path` is remembered for the scribe, and a transcript read is scheduled (see [Ink level](#ink-level)). A `Stop` event reads at once.
+   - Health: `AgentHealthMonitor.onHook()` updates the agent's marks at once and returns any `turn` records the event completed; the intake writes them to the annals (see [Agent health marks](#agent-health-marks)).
 
 ### Feed fields
-`store.list()` is the feed. It includes `activity` and `order` only while the agent is `working`, `question` only while it is `asking` (otherwise `null`), and `soldiers` (each with its task, kind and step). It includes `ink` only once the transcript has an assistant turn: `{used, limit, pct, totals}`, where `pct` is 0 to 100, `limit` is 200 000 or 1 000 000 (or the env override), and `totals` holds `input`, `output`, `cacheRead` and `cacheWrite` for the session.
+`store.list()` is the feed. It includes `activity` and `order` only while the agent is `working`, `question` only while it is `asking` (otherwise `null`), and `soldiers` (each with its task, kind and step). It includes `health` only while the agent has a mark: `{marks}`, the marks in their fixed order, otherwise `null`. It includes `ink` only once the transcript has an assistant turn: `{used, limit, pct, basis, totals}`, where `basis` is `assumed` (no transcript has shown more than 200 000 tokens yet), `seen` (one has) or `set` (the context-limit environment setting fixes it), and `pct` is 0 to 100, `limit` is 200 000 or 1 000 000 (or the env override), and `totals` holds `input`, `output`, `cacheRead` and `cacheWrite` for the session.
 
 ### Ink level
 The ink level is the context an agent's conversation holds now, and the tokens its session has used. It is text only: `~62% ink` in the rail row and the dock strip, the words set by each world (ink, context, appetite or fuel). It never changes colour, and from 85% only the wording changes.
@@ -194,7 +204,8 @@ Storage: `<state>/annals/YYYY-MM-DD.jsonl`, one line per record, days by server 
 | `order` | A real prompt is sent (not a task notification, not a sub-agent's) | `text`: first 200 characters, flattened |
 | `file` | `Edit`, `Write`, `MultiEdit` or `NotebookEdit` finishes | `path`: relative to the scribe's repository when inside it |
 | `commit` | A `git commit` finishes without an error or a dry run, and its message can be read | `msg`: from the `[branch sha] message` summary, else the `-m` text (200 characters); a heredoc message that is not in the output is not logged |
-| `throne` | The status enters or leaves `asking` or `done` | `status`, and `enter: true` or `leave: true` |
+| `throne` | The status enters or leaves `asking` or `done` | `status`, and `enter: true` or `leave: true`; an `enter` to `asking` from the main agent also carries `question` (the text the feed shows) |
+| `turn` | A working spell ends: the status leaves `working`, or the scribe leaves while working. Written only when the spell has calls, sub-agents or a final answer | `tools` (calls started), `failed` (failed calls), `soldiers` (sub-agents sent), `workMs` (time at work), and `result` when a `Stop` carried a final answer (its first non-empty line, 160 characters) |
 | `tokens` | At each `Stop`, when the transcript shows new spend | `input`, `output`, `cacheRead`, `cacheWrite` (the delta) |
 | `left` | The scribe leaves the court | none; the server writes it from the store's `left` event |
 
@@ -203,6 +214,30 @@ Every record has `t` (milliseconds), `id`, `ticket`, `repo` and `kind`.
 `GET /api/annals?day=YYYY-MM-DD` answers the day's chronicle, grouped by scribe, with `prevDay`, `nextDay` and `today`. With no `day`, the answer is today, or the latest earlier day with records when today has none yet (the morning view). The day must be a real calendar date, or the answer is 400. A day with no file gives an empty list; a day file over 5 MB answers 413.
 
 The summary caps the lists it returns (200 orders, 50 files, 100 commits) and carries the full counts (`orderCount`, `fileCount`, `commitCount`). A throne wait is the time between an `enter` and its `leave`; a wait still open when the day is read ends at the day's end or at now. A wait that runs past midnight or across a server restart is counted only up to the end of the day it began: the next day has its `leave` but no `enter`, so it does not count that part.
+
+### Agent health marks
+The health monitor (`server/agent-health-monitor.js`) keeps each agent's marks from its own hook events and, for one case, its transcript's last write. A mark says an agent MAY be in trouble. It never changes the status. The rules are pure and sit in `server/agent-health-marks.js`; the thresholds are its constants (`LONG_STEP_MS`, `QUIET_MS`, `FAILURES_MARK_AT`, `SWEEP_MS`) and the repeat window is in `server/agent-health-repeat-detector.js`.
+
+| Mark (`health.marks[].kind`) | Shown when | Threshold | Fields |
+|---|---|---|---|
+| `longStep` | Working, and the oldest open tool call has run this long. `Agent`, `Task`, `AskUserQuestion` and `ExitPlanMode` never count. The clock restarts when work resumes after a wait | 60 s | `since`, `step` |
+| `quiet` | Working, no open call, no sub-agent out, and no hook and no transcript write for this long | 180 s | `since` |
+| `repeat` | The same tool with the same input in the last 5 or more of an actor's last 12 calls (the main agent or one sub-agent) | 5 of 12 | `count`, `step` |
+| `failures` | Failed calls since your last order (the count restarts with each new order). An Esc interrupt is not a failure | 3 or more | `count` |
+
+Marks are listed in that order. `session.health` is `{marks}` or `null`.
+
+1. Each hook is applied at once (`applyHealthHook()`). `PreToolUse` opens a call and records it for the repeat check. `PostToolUse` and `PostToolUseFailure` close it. `UserPromptSubmit`, `Stop`, an idle `Notification` and `SessionStart` clear the main agent's open calls, because a call cancelled with Esc fires no hook. `SubagentStop` drops that sub-agent's state.
+2. A sweep every 10 s recomputes the marks that appear with time alone. Only an agent that may be quiet has its transcript checked (one `stat`), and the feed is re-sent only when its marks change.
+3. A working spell runs from entering `working` to leaving it. When it ends, or when the scribe leaves while working, it is rolled up into one annals `turn` record (see the table in [Court annals](#court-annals)). Empty spells write nothing.
+4. The annals summary adds each scribe's `turn` counts, time at work and latest `question` or `result` (`last`). The session recap (`src/ui/session-recap-markdown.js`) is built from that summary. Days written before `turn` records existed show zero counts.
+
+Limits:
+- Hook fields depend on the Claude Code version. A missing field means no mark, never a guessed one. A missing `tool_use_id` falls back to one open slot per actor and tool.
+- Turns still open when the server stops are written to the annals before it exits.
+- Claude Code older than 2.1.101 ignores a whole settings file that names a hook event it does not know, so such a version would lose every hook; newer versions skip only the unknown key.
+- `quiet` and `repeat` can be false alarms: a long thinking pause looks quiet, and an edit-test cycle can repeat a call.
+- Marks and open calls live in memory. After a server restart they start empty and rebuild from the next hook events.
 
 ### Terminal
 1. The dock opens `ws://<host>/ws/term/<id>`. The upgrade needs a trusted Origin and the access token.
@@ -260,7 +295,7 @@ Location: `<STATE_DIR>` (default `~/.local/state/grand-secretariat`, see [deploy
 | `agent-hooks-settings.json` | Every server start | Hook definitions passed to agents with `--settings` |
 | `annals/YYYY-MM-DD.jsonl` | Each annals record; folder 0700, files 0600 | One chronicle per local day (see [Court annals](#court-annals)); deleted after `GRAND_SECRETARIAT_ANNALS_DAYS` days |
 
-`question`, `activity` and `ink` are not persisted. They come back with the next hook event: the ink reader needs that event's `transcript_path`, then reads the transcript from the start once. Annals are written as they happen and are not reloaded into memory.
+`question`, `activity`, `ink` and `health` are not persisted. They come back with the next hook event: the ink reader needs that event's `transcript_path`, then reads the transcript from the start once. Annals are written as they happen and are not reloaded into memory.
 
 Browser storage (per browser, not on the server): `grand-secretariat:world` (the chosen world), `grand-secretariat:saver` (`on` when the power saver is on). Both are read at load and written on change.
 

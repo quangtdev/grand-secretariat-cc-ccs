@@ -55,3 +55,12 @@ test('commit: a hook that prints an error line does not hide a commit that was m
   assert.deepEqual(entries(bash('git commit -m "feat: kept"', out)), [{ kind: 'commit', msg: 'feat: kept' }]);
   assert.deepEqual(entries(bash('git commit -m "feat: x"', { stdout: 'error: pre-commit hook failed' })), []);
 });
+
+test('throne asking carries the question; a soldier question, a done wait and a no-question event add none', () => {
+  const ask = { hook_event_name: 'PreToolUse', tool_name: 'AskUserQuestion', tool_input: { questions: [{ question: 'Which flavour?' }] } };
+  assert.deepEqual(entries(ask, 'working', 'asking'), [{ kind: 'throne', status: 'asking', enter: true, question: 'Which flavour?' }]);
+  assert.deepEqual(entries({ hook_event_name: 'PreToolUse', tool_name: 'ExitPlanMode' }, 'working', 'asking'),
+    [{ kind: 'throne', status: 'asking', enter: true, question: 'Plan ready for your approval' }]);
+  assert.deepEqual(entries({ ...ask, agent_id: 'sub' }, 'working', 'asking'), [{ kind: 'throne', status: 'asking', enter: true }]);
+  assert.deepEqual(entries({ hook_event_name: 'Stop' }, 'working', 'done'), [{ kind: 'throne', status: 'done', enter: true }]);
+});

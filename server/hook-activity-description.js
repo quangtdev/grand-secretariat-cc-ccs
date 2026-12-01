@@ -59,7 +59,7 @@ export function activityFromHookEvent(event) {
       return clip(describeTool(tool, event.tool_input || {}), STEP_MAX);
     }
     // Between tools the agent thinks or writes; the last step stays up so the toast keeps meaning something.
-    case 'PostToolUse': return undefined;
+    case 'PostToolUse': case 'PostToolUseFailure': return undefined;
     default: return null; // Stop, SessionStart, Notification: nothing in progress
   }
 }

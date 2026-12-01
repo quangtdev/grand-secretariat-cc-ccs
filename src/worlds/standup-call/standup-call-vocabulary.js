@@ -63,6 +63,17 @@ export const standupCallVocabulary = {
   inkWord: 'context', // "~62% context": context used by a teammate
   inkLowWord: 'context full', // from 85%: the wording changes, never the colour
   inkLabel: 'Context', // lead of the tooltip with absolute tokens
+  markLongStep: 'long step', // health marks: short labels of possible trouble (ui/health-mark-text.js), never status words
+  markQuiet: 'frozen?',
+  markRepeat: 'on repeat',
+  markFailures: 'failed',
+  recapCopy: 'Copy as Markdown', // the recap buttons (ui/session-recap-markdown.js); the Markdown itself is plain English
+  recapCopyDay: "Copy today's notes",
+  recapCopied: 'Copied',
+  recapEmpty: 'Nothing recorded for this teammate today.',
+  recapCopyToday: 'Copy as Markdown (today)',
+  recapFailed: 'Could not copy the recap',
+  recapClose: 'Close',
   annalsTitle: 'Meeting notes',
   annalsTip: 'Meeting notes: what every teammate did, day by day',
   annalsLead: 'What every teammate was asked, changed and committed on this day, those who left included.',

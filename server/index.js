@@ -10,6 +10,7 @@ import { AgentSessionStore } from './agent-session-store.js';
 import { writeHooksSettingsFile } from './claude-hooks-settings.js';
 import { createApiHandler, isTrustedRequest } from './http-api-routes.js';
 import { CourtAnnalsLog } from './court-annals-log.js';
+import { AgentHealthMonitor } from './agent-health-monitor.js';
 import { TranscriptUsageReader } from './transcript-usage-reader.js';
 import { attachTerminalBridge } from './terminal-websocket-bridge.js';
 
@@ -36,10 +37,18 @@ const ink = new TranscriptUsageReader(store, {
   contextLimit: CONTEXT_LIMIT,
   onTokens: (id, delta) => { const scribe = store.sessions.get(id); if (scribe) annals.append('tokens', scribe, delta); },
 });
-// A scribe that left the court: its annals line, and its transcript state goes.
-store.on('left', (scribe) => { annals.append('left', scribe); ink.forget(scribe.id); });
+const health = new AgentHealthMonitor(store, { ink });
+health.start();
+// A scribe that left the court: its annals line, and its transcript and health state go.
+const appendTurns = (scribe, entries) => { for (const { kind, ...data } of entries) annals.append(kind, scribe, data); };
+store.on('left', (scribe) => {
+  appendTurns(scribe, health.flush(scribe.id)); // a turn cut short by the exit
+  annals.append('left', scribe);
+  ink.forget(scribe.id);
+  health.forget(scribe.id);
+});
 annals.startPruning();
-const handleApi = createApiHandler(store, token, { ink, annals });
+const handleApi = createApiHandler(store, token, { ink, annals, health });
 const server = http.createServer();
 
 let serveUi;
@@ -80,6 +89,8 @@ server.listen(PORT, HOST, () => {
 // Agents die with the server; they stay in the state file and resume on the next start.
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, async () => {
+    // Turns in flight are written down before the agents are killed.
+    for (const { id, entries } of health.flushAll()) { const scribe = store.sessions.get(id); if (scribe) appendTurns(scribe, entries); }
     store.shutdown();
     server.close();
     // Let the last annals lines reach the disk, but never hang the shutdown on them.

@@ -21,7 +21,9 @@ The list below is told in the court of Huế, the original world. In the Standup
 - **Summon with the drum.** Strike the drum pavilion, pick a repository (or any folder), name the ticket, give a first order. Start a new conversation, continue the last one, or resume an old one.
 - **Sub-agents are soldiers.** Every sub-agent a scribe sends out rises from a golden seal, stands in ranks behind its master and reports back with a bow.
 - **Ink level.** Each scribe shows how full its context is (`~62% ink`), read from its own transcript, plus its token count.
-- **Annals and History.** The Annals give a per-day chronicle of every scribe: orders, files changed, commits, time spent waiting on you. History lists dismissed scribes so you can recall one with its conversation.
+- **Health marks.** A scribe that may be in trouble gets a small secondary mark: a step running over a minute, no sign of work for three minutes, the same call repeated, or three failed calls. They are hints, not verdicts: a long think can look quiet. The dock explains each one on hover or focus.
+- **Annals and History.** The Annals give a per-day chronicle of every scribe: orders, files changed, commits, time spent waiting on you, and each working turn. History lists dismissed scribes so you can recall one with its conversation.
+- **Copy as Markdown.** The dock's button, and the Annals panel's buttons, copy a scribe's day (or the whole day) as a Markdown recap for a stand-up note or a ticket.
 - **A living court.** The king walks the hall, egrets land on the roofs, koi swim in the lotus pond. The court has sound, all synthesized in the browser: a drum when you summon, a gong for a petition, a bell for a report, đàn tranh music in the background. Every sound can be switched off.
 - **Survives restarts.** Stop the server and start it again: each scribe comes back in its place and resumes its conversation.
 - **Light on your machine.** The court redraws only as often as something moves, and goes still while you type. A power saver mode turns off the background life.
@@ -78,6 +80,7 @@ Each agent runs as `claude --dangerously-skip-permissions --settings <hooks file
 | `SessionStart` | idle | seated, still |
 | `UserPromptSubmit`, tool use | working | writing at the desk, current step shown over its head |
 | `AskUserQuestion`, `ExitPlanMode`, permission prompt | asking | kneels before the throne with a petition |
+| `PostToolUseFailure` | working (not after an Esc interrupt) | a failed call: counts toward the failed-calls mark |
 | `Stop` | done | stands before the throne |
 
 The browser draws the court with three.js and connects to each terminal over a WebSocket (xterm.js). See [system architecture](docs/system-architecture.md) for the full picture.

@@ -411,11 +411,29 @@ Controls are quiet and seated: flat fills, short colour transitions (160ms on `c
 - **Dock tabs** are the agents' pills in the dock's tab strip, not chips; see Cards / Containers.
 
 ### Ink and annals
-Ink is the context a scribe's conversation holds, shown as text on what the scribe already shows: `~62% ink` at the end of its rail row's meta line and before the elapsed time in the dock's activity strip. The strip's tooltip and the rail row's title give the absolute tokens.
+Ink is the context a scribe's conversation holds, shown as text on what the scribe already shows: `~62% ink` at the end of its rail row's meta line and before the elapsed time in the dock's activity strip. The strip's tooltip and the rail row's title give the absolute tokens, and add `(window size assumed)` while no transcript has shown more than 200k tokens, or `(set by you)` when the server's context-limit setting fixes the window.
 
 **The Ink Is Words Rule.** Ink takes no colour, icon, shape or animation, and it adds no status. A status keeps its own colour; ink only changes its words. From 85% the wording changes (`ink low`, `context full`, `appetite full`, `fuel spent`), not the colour. Nothing on the stage shows ink yet.
 
 The annals panel (`src/ui/court-annals-panel.js`) opens in the dock, the same way History does, and holds the dock: the Alt shortcuts do nothing while it is open. It is read-only: a day line with previous and next arrows (`Today · Sat 14 Nov`, `Yesterday · Fri 13 Nov`), then one `<details>` row per scribe, closed by default, with its counts (orders, files, commits, time waited, tokens) and, when opened, its orders with times, its commits and its files. A dismissed scribe shows when it left. The rail's book button is the entry point, beside History.
+
+### Health marks and session recap
+A health mark says an agent MAY be in trouble. Four kinds, in this fixed order: **long step** (one tool call open for 60 s or more; shows its elapsed time and the step), **quiet** (working, no sub-agent out, with no hook and no transcript write for 180 s; shows its elapsed time), **repeat** (the same call five times in its last twelve; shows the count) and **failures** (three failed calls since your last order; an Esc interrupt does not count). Each has its own icon: hourglass, flatline, repeat, misfire. Words come from the world, for example `long step`, `silent`, `same step again`, `failed` in the Huế court; `long task`, `gone quiet`, `repeating`, `failed` in the office.
+
+**The Marks Are Hints Rule.** A mark is a secondary hint, never a status. It takes no status colour (glaze, jade and bone stay with the status), no pulse and no motion, and its sentence says "may" (`may be thinking at length, or stuck`). Marks are text in their ground's dim colour, with the icon. The only fill is the standup call tile's pill, which sits in the picture's corner. A mark never replaces a status word or a chip.
+
+Where marks show:
+
+| Surface | Shows | Touch |
+|---|---|---|
+| Rail row | Under the meta line, while the agent works | Read-only text |
+| Standup call tile | Corner pill, while working; icons only in the filmstrip | Tile tooltip |
+| Order rail docket | Under the step, while working; the status band keeps its colour | Read-only text |
+| Dock header | Under the meta line, whatever the status (a failure stays meaningful after the turn) | Small outlined buttons; the sentence shows on hover, keyboard focus or tap, and Escape hides it |
+
+Compact surfaces show marks only while working, so a raised hand or a report stays the only signal there. On a coarse pointer the dock's mark buttons reach 44px with an invisible hit area.
+
+**The Recap Is Text Rule.** A recap is plain English whatever the world, and the buttons carry the world's words. The dock header's **Copy as Markdown** copies today's recap of the agent in the dock. The Annals panel copies one scribe's day, or the whole day. The copy tries the clipboard, then a hidden `execCommand` copy, then a dialog with the text selected for hand copying. The Markdown never prints the repository's absolute path.
 
 ### Cards / Containers
 There are no cards. The three grounds are the only containers.
