@@ -221,9 +221,9 @@ The health monitor (`server/agent-health-monitor.js`) keeps each agent's marks f
 | Mark (`health.marks[].kind`) | Shown when | Threshold | Fields |
 |---|---|---|---|
 | `longStep` | Working, and the oldest open tool call has run this long. `Agent`, `Task`, `AskUserQuestion` and `ExitPlanMode` never count. The clock restarts when work resumes after a wait | 60 s | `since`, `step` |
-| `quiet` | Working, no open call, and no hook and no transcript write for this long | 180 s | `since` |
+| `quiet` | Working, no open call, no sub-agent out, and no hook and no transcript write for this long | 180 s | `since` |
 | `repeat` | The same tool with the same input in the last 5 or more of an actor's last 12 calls (the main agent or one sub-agent) | 5 of 12 | `count`, `step` |
-| `failures` | Failed calls in this conversation. An Esc interrupt is not a failure | 3 or more | `count` |
+| `failures` | Failed calls since your last order (the count restarts with each new order). An Esc interrupt is not a failure | 3 or more | `count` |
 
 Marks are listed in that order. `session.health` is `{marks}` or `null`.
 
@@ -234,6 +234,8 @@ Marks are listed in that order. `session.health` is `{marks}` or `null`.
 
 Limits:
 - Hook fields depend on the Claude Code version. A missing field means no mark, never a guessed one. A missing `tool_use_id` falls back to one open slot per actor and tool.
+- Turns still open when the server stops are written to the annals before it exits.
+- Claude Code older than 2.1.101 ignores a whole settings file that names a hook event it does not know, so such a version would lose every hook; newer versions skip only the unknown key.
 - `quiet` and `repeat` can be false alarms: a long thinking pause looks quiet, and an edit-test cycle can repeat a call.
 - Marks and open calls live in memory. After a server restart they start empty and rebuild from the next hook events.
 
