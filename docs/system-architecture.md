@@ -2,7 +2,7 @@
 
 Last updated: 2026-11-14. Describes branch `feat/ink-annals-idle-scribes` at `a505ed6`, on top of `ddcdbd7` (world packs, the world picker, the isometric 2D camera, the pixel Huế court, the power saver). This branch adds the ink level and the court annals, both fed by the hook events.
 
-One Node process runs the HTTP API, the terminal WebSocket bridge, and the web UI (Vite middleware in dev, `sirv` over `dist/` in production). The same process owns one pseudo-terminal (PTY) per agent. The browser renders those agents as a court (the 3D Huế court by default, or an isometric pixel court; see [World packs and boot](#world-packs-and-boot)), shows what each is doing in the rail, the chips and the dock, and streams the real terminal of the one the user opens.
+One Node process runs the HTTP API, the terminal WebSocket bridge, and the web UI (Vite middleware in dev, `sirv` over `dist/` in production). The same process owns one pseudo-terminal (PTY) per agent. The browser renders those agents as a court (the Standup call board by default; the 3D Huế court, an isometric pixel court and other worlds on choice; see [World packs and boot](#world-packs-and-boot)), shows what each is doing in the rail, the chips and the dock, and streams the real terminal of the one the user opens.
 
 ## Contents
 - [Components](#components)
@@ -82,7 +82,8 @@ flowchart LR
 | `server/repository-scanner.js` | Finds git repositories (4 levels deep, 30 s cache) | 51 |
 | `src/main.js` | Composition root: loads the chosen world, picks its stage driver, wires the feed to the stage, roster, dock, audio and the power saver; the Alt shortcuts | 277 |
 | `src/scene/court-stage-driver.js` | Stage driver of a scene world: builds the court, figures, chips, the strolling ruler and edicts, pointer picking and the frame loop | 138 |
-| `src/board/order-rail-board.js`, `order-rail-docket-card.js`, `order-rail-docket-motion.js` | Stage driver of the board world: three stations of dockets, kept per agent; docket markup; WAAPI motion (flight + swing, print, spike, step roll, stamp) | 193, 110, 129 |
+| `src/board/standup-call-board.js` and its tile, header, character and shared-screen modules | Stage driver of the default board world (call grid, see [Board worlds](#board-worlds)) | see codebase summary |
+| `src/board/order-rail-board.js`, `order-rail-docket-card.js`, `order-rail-docket-motion.js` | Stage driver of the order rail board world: three stations of dockets, kept per agent; docket markup; WAAPI motion (flight + swing, print, spike, step roll, stamp) | 193, 110, 129 |
 | `src/worlds/world-registry.js`, `src/worlds/world-pack-contract.js` | Which worlds exist, the saved and URL choice, lazy loading; what a world must supply, and the dev check | 73, 188 |
 | `src/worlds/<id>/` | One folder per world: its stage, costumes, sprites and background life. See the [codebase summary](./codebase-summary.md#worlds-srcworlds) | see codebase summary |
 | `src/ui/terminal-panel.js` | Dock: tabs, header, activity strip, terminal; detects typing and submitted orders | 253 |
@@ -125,18 +126,22 @@ Positions (desks, throne, petition spots, paths, the drum pavilion) come from `s
 
 ### Boot flow (`src/main.js`)
 
-1. `selectedWorldId()` reads `?world=<id>`, then the saved choice (`grand-secretariat:world` in `localStorage`), then the default `hue-court`. Unknown ids fall back to the default.
+1. `selectedWorldId()` reads `?world=<id>`, then the saved choice (`grand-secretariat:world` in `localStorage`), then the default `standup-call`. Unknown ids fall back to the default.
 2. `loadWorld(id)` imports the chunk. If the import fails, a non-default world is logged, its saved choice is forgotten and the default loads in place. If the default fails, boot stops.
 3. In dev only (`import.meta.env.DEV`), `assertWorldPack()` throws one error naming every missing or mistyped member.
-4. `main.js` imports the world's stage driver (`StageDriver` in `world-pack-contract.js`): `board/order-rail-board.js` for a pack with `kind: 'board'`, else `scene/court-stage-driver.js`. Each is its own chunk, so a board world never loads three.js. The court driver: `createCourtScene()` builds the renderer and camera. `buildStage()` runs and `assertWorldStage()` checks its result. Each body factory is called once and disposed, so a broken body fails at boot, not at the first agent.
+4. `main.js` imports the world's stage driver (`StageDriver` in `world-pack-contract.js`): the function the pack's `loadBoard()` imports for a pack with `kind: 'board'` (`board/standup-call-board.js` or `board/order-rail-board.js`), else `scene/court-stage-driver.js`. Each is its own chunk, so a board world never loads three.js. The court driver: `createCourtScene()` builds the renderer and camera. `buildStage()` runs and `assertWorldStage()` checks its result. Each body factory is called once and disposed, so a broken body fails at boot, not at the first agent.
 5. If step 4 throws, a non-default world is logged, forgotten, and the page reloads into the default (`resetToDefaultWorld()`, which also drops `?world=`). A failing default world stops boot.
-6. `setVocabulary(world.vocabulary)` installs the words, and `applyVocabularyToPage()` replaces the static text of `index.html` (title, rail and stage labels, the stage hint chosen by camera type). `index.html` keeps the Huế text as its pre-boot default. `CourtAudio` is built from `world.audio`.
+6. `setVocabulary(world.vocabulary)` installs the words, and `applyVocabularyToPage()` replaces the static text of `index.html` (title, rail and stage labels, the stage hint chosen by camera type). `index.html` carries neutral placeholders before boot (an empty title and stage hint, generic labels), so a slow load never shows another world's words. `CourtAudio` is built from `world.audio`.
 
-UI colours: an inline script in `index.html` sets `<html data-world="<id>">` before first paint (same `?world=` and saved choice as the registry; its short id list must match `WORLDS`). `src/styles/world-themes.css` holds one `:root[data-world=...]` block per world that overrides existing tokens; the Huế worlds have none. Status colours (glaze yellow = asks, jade green = done, danger red) never change between worlds.
+UI colours: an inline script in `index.html` sets `<html data-world="<id>">` before first paint (same `?world=` and saved choice as the registry; its id list must match `WORLDS` and its `fallback` must be `DEFAULT_WORLD`, both checked by a test). `src/styles/world-themes.css` holds one `:root[data-world=...]` block per world that overrides existing tokens; the Huế worlds have none; the Standup call has a dark one. Status colours (glaze yellow = asks, jade green = done, danger red) never change between worlds.
 
 ### Board worlds
 
-A pack with `kind: 'board'` (`BoardWorldPack`) draws no scene: it supplies `id`, `label`, `audio`, `vocabulary` and `board` (its own words). The only one is the order rail (`src/worlds/order-rail/`). Its driver lays every agent out as a docket in one of three stations: at the pass (asking, done, failed), on the line (working, starting), standing by (idle, plus the dashed "Fire a ticket" slot). `sync()` moves dockets only when someone arrives, leaves or changes station; `render()` patches text. A docket that changes station is flown by a clone over the whole board (the station lists scroll and would clip it), then swings from its clip. Reduced motion turns every move into a crossfade. `#court` and `.chips` are hidden; `styles/order-rail-board.css` styles the board.
+A pack with `kind: 'board'` (`BoardWorldPack`) draws no scene: it supplies `id`, `label`, `audio`, `vocabulary` and `board` (its own words) and `loadBoard()`, a dynamic import of its driver, so each board is its own chunk. There are two: the Standup call (the default) and the order rail (`src/worlds/order-rail/`).
+
+**Order rail.** Its driver lays every agent out as a docket in one of three stations: at the pass (asking, done, failed), on the line (working, starting), standing by (idle, plus the dashed "Fire a ticket" slot). `sync()` moves dockets only when someone arrives, leaves or changes station; `render()` patches text. A docket that changes station is flown by a clone over the whole board (the station lists scroll and would clip it), then swings from its clip. Reduced motion turns every move into a crossfade. `#court` and `.chips` are hidden; `styles/order-rail-board.css` styles the board.
+
+**Standup call** (`src/worlds/standup-call/`, driver `board/standup-call-board.js`). The driver lays the call out as a grid: the You tile, one participant tile per agent in join order, and an Invite tile last. Tiles are built once per agent and patched in place: `sync()` handles joins, leaves and the pose (one `data-pose` attribute; the seeded SVG character holds every pose, so nothing is rebuilt), `render()` the text, always through `textContent`. Guests (sub-agents) are mini tiles under their lead. The meeting header shows the oldest raised hand, the updates waiting and the call clock (text only, paused while the tab is hidden, hh:mm every 15 s under the power saver). Shared screen: `focus(id)` and `release()` toggle `.is-sharing-screen` on `#shell`; in docked mode and a window wider than 1100px, `styles/standup-call-shared-screen.css` re-places the existing dock on the main stage and the grid becomes a filmstrip. No terminal moves in the DOM and no second one exists. Popup mode and narrow windows are unchanged. Clicking the presenting tile again closes the terminal (`handlers.onClose`).
 
 ### Not now: a petition back at the desk
 
@@ -473,7 +478,7 @@ Trust notes:
 | Day file over 5 MB | `GET /api/annals?day=` answers 413 for that day; other days still load |
 | Throne wait that began the previous day | Not counted in the next day's view: its `leave` has no `enter` in that day's file |
 | Malformed annals line | Skipped when the day is read |
-| Saved or URL world is unknown | Ignored; the default world (`hue-court`) loads |
+| Saved or URL world is unknown | Ignored; the default world (`standup-call`) loads |
 | World chunk fails to import | Non-default: logged, the saved choice is forgotten, the default loads in place. Default: boot stops with the error in the console |
 | World fails to build (scene, stage or a body factory) | Non-default: logged, the choice is forgotten, the page reloads into the default world. Default: boot stops |
 

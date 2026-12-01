@@ -1,5 +1,5 @@
 // The Huế court world: the throne hall of Huế in morning haze, mandarins in dyed robes, palace
-// guards, a king in a dragon robe. The default world. Its buildings and costumes stay in
+// guards, a king in a dragon robe. The original 3D world. Its buildings and costumes stay in
 // scene/ (court-architecture, court-costume-parts ...); this file is the one place that wires
 // them into the world-pack contract (../world-pack-contract.js).
 import { PALETTE } from '../../scene/court-layout.js';

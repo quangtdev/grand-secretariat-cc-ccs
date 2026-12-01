@@ -7,7 +7,8 @@ import { words } from '../worlds/world-vocabulary.js';
 import { applyVocabularyToPage } from '../ui/apply-vocabulary-to-page.js';
 import { ICONS, escapeHtml, formatElapsed, waitingFirst, waitsAtThrone } from '../status-vocabulary.js';
 import { createDocket, patchDocket } from './order-rail-docket-card.js';
-import { glide, measure, print, rollStep, spike, stamp, still } from './order-rail-docket-motion.js';
+import { glide, measure, print, rollStep, spike, stamp } from './order-rail-docket-motion.js';
+import { still } from '../ui/reduced-motion.js';
 
 // A docket the user parked (sent back to its desk, `deferred`) waits on Standing by, still printed
 // with its status, until it is called back to the pass.

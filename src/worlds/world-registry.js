@@ -5,6 +5,12 @@
 /** @type {{id: string, label: string, description: string, load: () => Promise<{default: import('./world-pack-contract.js').WorldPack}>}[]} */
 export const WORLDS = [
   {
+    id: 'standup-call',
+    label: 'Standup call',
+    description: 'A video call, no 3D: every agent is a teammate on camera at a desk; open one to share its terminal.',
+    load: () => import('./standup-call/standup-call-world-pack.js'),
+  },
+  {
     id: 'hue-court',
     label: 'Huế court',
     description: 'The throne hall of Huế in 3D: mandarins, guards and a king in a dragon robe.',
@@ -42,7 +48,7 @@ export const WORLDS = [
   },
 ];
 
-export const DEFAULT_WORLD = 'hue-court';
+export const DEFAULT_WORLD = 'standup-call';
 const KEY = 'grand-secretariat:world';
 const known = (id) => WORLDS.some((world) => world.id === id);
 
