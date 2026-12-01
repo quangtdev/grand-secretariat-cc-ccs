@@ -31,6 +31,7 @@ export function writeHooksSettingsFile() {
       PreToolUse: [hook],
       PostToolUse: [hook],
       // A failed call ends its step too; it also feeds the failure count (see agent-health-marks.js).
+      // Claude Code before 2.1.101 ignored a whole settings file naming an event it does not know.
       PostToolUseFailure: [hook],
       Notification: [hook],
       Stop: [hook],

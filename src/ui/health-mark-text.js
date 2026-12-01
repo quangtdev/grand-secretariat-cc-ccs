@@ -18,17 +18,22 @@ function detailOf(mark, words, now) {
   }
 }
 
+const TIMED = new Set(['longStep', 'quiet']);
+/** A known kind with the number it shows: a malformed mark renders nothing rather than "undefined" or "NaN". */
+const isUsable = (m) => Boolean(m) && typeof m.kind === 'string' && Object.hasOwn(ICON_OF, m.kind)
+  && Number.isFinite(TIMED.has(m.kind) ? m.since : m.count);
+
 /**
  * @returns {{kind: string, icon: string, short: string, value: string, detail: string}[]}
  *   one entry per mark, in the feed's fixed order; empty when the feed has none (or an unknown kind only)
  */
 export function healthMarks(session, words, now = Date.now()) {
   const marks = Array.isArray(session?.health?.marks) ? session.health.marks : [];
-  return marks.filter((m) => m && ICON_OF[m.kind]).map((mark) => ({
+  return marks.filter(isUsable).map((mark) => ({
     kind: mark.kind,
     icon: ICON_OF[mark.kind],
     short: String(words[WORD_OF[mark.kind]] || ''),
-    value: mark.kind === 'longStep' || mark.kind === 'quiet' ? formatElapsed(mark.since, now) : String(mark.count),
+    value: TIMED.has(mark.kind) ? formatElapsed(mark.since, now) : String(mark.count),
     detail: detailOf(mark, words, now),
   }));
 }

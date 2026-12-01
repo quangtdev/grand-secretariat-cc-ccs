@@ -11,7 +11,11 @@ const TEXT_MAX = 280;
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const baseName = (p) => String(p).split(/[\\/]/).filter(Boolean).pop() || String(p);
-const HOME_PATH = /(?:\/home\/|\/Users\/|[A-Za-z]:\\Users\\)[^/\\\s]+/g;
+// Home directories of every platform the annals may come from (also WSL's /mnt/c/Users and Windows paths).
+const HOME_PATH = /(?:\/mnt\/[a-z]\/Users\/|\/home\/|\/Users\/|[A-Za-z]:[\\/]Users[\\/])[^/\\\s]+|\/root(?![\w-])/gi;
+// Everything that can start emphasis, a link, an image, a code span, a table cell, a mention or HTML.
+const MARKDOWN_SPECIAL = /[\\[\]()`_~|@<>*]/g;
+const HOME_MARK = '\uE000'; // stands for "~" while the text is escaped, so the home mark itself stays unescaped
 
 /** A file path that is safe to print: repo-relative stays, an absolute one becomes ".../name". */
 export function publicPath(file) {
@@ -20,17 +24,25 @@ export function publicPath(file) {
 }
 
 /** Home directories become "~" and the repository's own path becomes its folder name. */
-export function scrubHome(text, repo = '') {
+export function scrubHome(text, repo = '', home = '~') {
   let out = String(text ?? '');
   if (repo) out = out.split(repo).join(baseName(repo));
-  return out.replace(HOME_PATH, '~');
+  return out.replace(HOME_PATH, home);
 }
 
-/** One line of free text: whitespace flattened, cut to length, and nothing in it can start a heading, list, quote or tag. */
+/**
+ * One line of free text that cannot render as Markdown: whitespace flattened, cut to length, every
+ * Markdown character escaped (so no link, image, mention, code span, table cell or tag can form), a
+ * bare URL or address broken so it does not auto-link, and nothing at the start can open a block.
+ */
 export function plainText(text, repo = '', max = TEXT_MAX) {
-  let out = scrubHome(text, repo).replace(/\s+/g, ' ').trim();
+  let out = scrubHome(text, repo, HOME_MARK).replace(/\s+/g, ' ').trim();
   if (out.length > max) out = `${out.slice(0, max - 1).trimEnd()}…`;
-  return out.replace(/^([#>*+-]|\d+[.)])/, '\\$1').replace(/</g, '\\<').replace(/\*\*/g, '\\*\\*');
+  return out
+    .replace(MARKDOWN_SPECIAL, '\\$&')
+    .replace(/:\/\//g, '\\://').replace(/\bwww\./gi, 'www\\.')
+    .replace(/^([#+-])/, '\\$1').replace(/^(\d+)\./, '$1\\.')
+    .replaceAll(HOME_MARK, '~');
 }
 
 /** Inline code: a backtick inside cannot close the span, so it is dropped. */

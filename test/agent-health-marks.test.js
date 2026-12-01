@@ -109,6 +109,49 @@ test('failures: counted from 3, interrupts not, reset on a new conversation, end
   assert.deepEqual(healthMarks(s, ctx(5)), []);
 });
 
+test('failures mark counts since the last order of the main agent; the turn counter keeps growing', () => {
+  const s = newHealthState();
+  const fail = (extra = {}) => applyHealthHook(s, { hook_event_name: 'PostToolUseFailure', tool_name: 'Bash', error: 'e', ...extra }, 1);
+  fail(); fail(); fail();
+  assert.deepEqual(kinds(healthMarks(s, ctx(2))), ['failures']);
+  applyHealthHook(s, { hook_event_name: 'UserPromptSubmit', agent_id: 'sub' }, 3); // a sub-agent's prompt is not an order
+  assert.deepEqual(kinds(healthMarks(s, ctx(4))), ['failures']);
+  applyHealthHook(s, { hook_event_name: 'UserPromptSubmit' }, 5);
+  assert.deepEqual(healthMarks(s, ctx(6)), []);
+  assert.equal(s.counts.failed, 3);
+});
+
+test('quiet is held back while a spawn call is open or a sub-agent is out', () => {
+  const quiet = (s) => kinds(healthMarks(s, ctx(1000 + QUIET_MS)));
+  const lead = newHealthState();
+  applyHealthHook(lead, pre('ag', 'Agent', { description: 'x' }), 1000);
+  assert.equal(lead.open.size, 0); // never a long step
+  assert.deepEqual(quiet(lead), []);
+  assert.equal(maybeQuiet(lead, ctx(1000 + QUIET_MS)), false);
+  applyHealthHook(lead, { hook_event_name: 'PostToolUse', tool_name: 'Agent', tool_use_id: 'ag' }, 1000);
+  assert.deepEqual(quiet(lead), ['quiet']);
+  const bg = newHealthState();
+  applyHealthHook(bg, { hook_event_name: 'SubagentStart', agent_id: 'q' }, 1000);
+  assert.deepEqual(quiet(bg), []);
+  applyHealthHook(bg, { hook_event_name: 'SubagentStop', agent_id: 'q' }, 1000);
+  assert.deepEqual(quiet(bg), ['quiet']);
+  const lost = newHealthState(); // an order after an Esc clears what the cancelled call left
+  applyHealthHook(lost, pre('ag', 'Task', {}), 0);
+  applyHealthHook(lost, { hook_event_name: 'UserPromptSubmit' }, 1000);
+  assert.deepEqual(quiet(lost), ['quiet']);
+});
+
+test('without tool_use_id two parallel calls and one end leave one open', () => {
+  const s = newHealthState();
+  const bare = (name) => ({ hook_event_name: name, tool_name: 'Bash', tool_input: { command: 'make' } });
+  applyHealthHook(s, bare('PreToolUse'), 0);
+  applyHealthHook(s, bare('PreToolUse'), 1);
+  applyHealthHook(s, bare('PostToolUse'), 2);
+  assert.equal(s.open.size, 1);
+  applyHealthHook(s, bare('PostToolUse'), 3);
+  assert.equal(s.open.size, 0);
+});
+
 test('counts: tools and soldiers only grow', () => {
   const s = newHealthState();
   applyHealthHook(s, pre('a'), 0);

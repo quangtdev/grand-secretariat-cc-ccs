@@ -77,6 +77,9 @@ export const hueCourtVocabulary = {
   recapCopyDay: "Copy the day's annals",
   recapCopied: 'Copied',
   recapEmpty: 'Nothing recorded for this scribe today.',
+  recapCopyToday: 'Copy as Markdown (today)',
+  recapFailed: 'Could not copy the recap',
+  recapClose: 'Close',
   annalsTitle: "Annals", // panel name, rail book button and tooltip
   annalsTip: "Annals: the court's chronicle, day by day",
   annalsLead: "What every scribe was ordered, wrote and committed on this day, dismissed ones included.",

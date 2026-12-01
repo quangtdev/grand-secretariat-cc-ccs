@@ -36,7 +36,11 @@
   box-shadow: 0 6px 16px oklch(0.1 0.01 40 / 0.45);
   font-size: 0.75rem; line-height: 1.4; font-weight: 400; color: var(--bone); white-space: normal; text-wrap: pretty; overflow-wrap: anywhere;
 }
-.health-item:hover .health-tip, .health-mark:focus-visible + .health-tip, .health-tip.is-open { display: block; }
+.health-mark:focus-visible + .health-tip, .health-tip.is-open { display: block; }
+/* Hover is a pointer's: on a touch screen a tap opens the tip (is-open) and a second tap or a tap elsewhere closes it. */
+@media (hover: hover) {
+  .health-item:hover .health-tip { display: block; }
+}
 .dock-health[data-hushed] .health-tip:not(.is-open) { display: none; }
 
 /* Call tile: a pill in the picture's top-right corner (the name row has no room to spare), at most two marks,

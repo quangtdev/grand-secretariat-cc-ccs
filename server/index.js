@@ -40,8 +40,9 @@ const ink = new TranscriptUsageReader(store, {
 const health = new AgentHealthMonitor(store, { ink });
 health.start();
 // A scribe that left the court: its annals line, and its transcript and health state go.
+const appendTurns = (scribe, entries) => { for (const { kind, ...data } of entries) annals.append(kind, scribe, data); };
 store.on('left', (scribe) => {
-  for (const { kind, ...data } of health.flush(scribe.id)) annals.append(kind, scribe, data); // a turn cut short by the exit
+  appendTurns(scribe, health.flush(scribe.id)); // a turn cut short by the exit
   annals.append('left', scribe);
   ink.forget(scribe.id);
   health.forget(scribe.id);
@@ -88,6 +89,8 @@ server.listen(PORT, HOST, () => {
 // Agents die with the server; they stay in the state file and resume on the next start.
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, async () => {
+    // Turns in flight are written down before the agents are killed.
+    for (const { id, entries } of health.flushAll()) { const scribe = store.sessions.get(id); if (scribe) appendTurns(scribe, entries); }
     store.shutdown();
     server.close();
     // Let the last annals lines reach the disk, but never hang the shutdown on them.

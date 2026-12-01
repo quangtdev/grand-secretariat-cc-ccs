@@ -10,6 +10,8 @@ export const FAILURES_MARK_AT = 3;
 export const SWEEP_MS = 10_000;
 export const OPEN_TOOLS_MAX = 32;
 
+// Spawning calls: while one is open, or a sub-agent is out, a silent lead is waiting on them, not stuck.
+const SPAWN_TOOLS = /^(Agent|Task)$/;
 // These calls stay open for as long as a sub-agent runs or the user takes to answer: not a "long step".
 const NEVER_LONG = /^(Agent|Task|AskUserQuestion|ExitPlanMode)$/;
 const NEW_CONVERSATION = new Set(['startup', 'clear']);
@@ -18,7 +20,9 @@ export function newHealthState() {
   return {
     open: new Map(), // tool_use_id -> {actor, step, startedAt}: tool calls begun and not ended
     rings: new Map(), // actor -> last calls (see agent-health-repeat-detector.js)
-    failures: 0, // failed calls this conversation
+    spawns: new Map(), // open Agent / Task calls, same shape as `open`
+    helpers: new Set(), // agent_id of the sub-agents started and not stopped
+    failures: 0, // failed calls since the main agent's last order (the mark); `counts.failed` never resets
     counts: { tools: 0, failed: 0, soldiers: 0 }, // only ever grow: a turn's rollup is a difference
     lastHookAt: 0,
   };
@@ -27,21 +31,41 @@ export function newHealthState() {
 const actorOf = (event) => (event.agent_id ? String(event.agent_id) : 'main');
 
 function dropOpen(state, actor) {
-  for (const [key, call] of state.open) if (!actor || call.actor === actor) state.open.delete(key);
+  for (const map of [state.open, state.spawns]) for (const [key, call] of map) if (!actor || call.actor === actor) map.delete(key);
+}
+
+// Without an id the call cannot be matched to its end: one slot per actor and tool, with a depth
+// so two parallel calls and one end leave one open.
+const slotKey = (event, actor) => (event.tool_use_id ? String(event.tool_use_id) : `${actor}:${event.tool_name}`);
+
+function enter(map, event, actor, call) {
+  const key = slotKey(event, actor);
+  const held = map.get(key);
+  if (held && !event.tool_use_id) { held.depth += 1; return; }
+  map.delete(key); // re-inserted last: Map order stays oldest first
+  map.set(key, { ...call, actor, depth: 1 });
+  if (map.size > OPEN_TOOLS_MAX) map.delete(map.keys().next().value);
+}
+
+function leave(map, event, actor) {
+  const key = slotKey(event, actor);
+  const held = map.get(key);
+  if (held && held.depth > 1 && !event.tool_use_id) held.depth -= 1; else map.delete(key);
 }
 
 function openTool(state, event, actor, step, now) {
-  if (NEVER_LONG.test(String(event.tool_name || '')) || typeof step !== 'string') return;
-  // Without an id the call cannot be matched to its end: one slot per actor and tool, replaced by the next call.
-  const key = event.tool_use_id ? String(event.tool_use_id) : `${actor}:${event.tool_name}`;
-  state.open.delete(key); // re-inserted last: Map order stays oldest first
-  state.open.set(key, { actor, step, startedAt: now });
-  if (state.open.size > OPEN_TOOLS_MAX) state.open.delete(state.open.keys().next().value);
+  const tool = String(event.tool_name || '');
+  if (SPAWN_TOOLS.test(tool)) enter(state.spawns, event, actor, { startedAt: now });
+  if (NEVER_LONG.test(tool) || typeof step !== 'string') return;
+  enter(state.open, event, actor, { step, startedAt: now });
 }
 
 function closeTool(state, event, actor) {
-  state.open.delete(event.tool_use_id ? String(event.tool_use_id) : `${actor}:${event.tool_name}`);
+  leave(state.open, event, actor);
+  leave(state.spawns, event, actor);
 }
+
+const waitingOnHelpers = (state) => state.spawns.size > 0 || state.helpers.size > 0;
 
 /** Applies one hook event to `state` (mutates it). */
 export function applyHealthHook(state, event, now) {
@@ -64,16 +88,20 @@ export function applyHealthHook(state, event, now) {
       break;
     case 'SubagentStart':
       state.counts.soldiers += 1;
+      if (event.agent_id) {
+        state.helpers.add(String(event.agent_id));
+        if (state.helpers.size > OPEN_TOOLS_MAX) state.helpers.delete(state.helpers.values().next().value);
+      }
       break;
     case 'SubagentStop':
-      if (event.agent_id) { state.rings.delete(actorOf(event)); dropOpen(state, actorOf(event)); }
+      if (event.agent_id) { state.helpers.delete(actor); state.rings.delete(actor); dropOpen(state, actor); }
       break;
     case 'UserPromptSubmit': // a tool cancelled with Esc fires no hook: a new order clears what it left open
-      if (!event.agent_id) { dropOpen(state); state.rings.delete('main'); }
+      if (!event.agent_id) { dropOpen(state); state.rings.delete('main'); state.failures = 0; } // the failures mark is per order
       break;
     case 'SessionStart':
       dropOpen(state);
-      if (NEW_CONVERSATION.has(event.source)) { state.failures = 0; state.rings.clear(); }
+      if (NEW_CONVERSATION.has(event.source)) { state.failures = 0; state.rings.clear(); state.helpers.clear(); }
       break;
     case 'Stop':
       if (!event.agent_id) dropOpen(state, 'main');
@@ -98,7 +126,7 @@ export function healthMarks(state, { status, statusSince = 0, now, writtenAt = n
     const since = Math.max(oldest.startedAt, statusSince);
     if (now - since >= LONG_STEP_MS) marks.push({ kind: 'longStep', since, step: oldest.step });
   }
-  if (working && !oldest) {
+  if (working && !oldest && !waitingOnHelpers(state)) {
     const since = Math.max(state.lastHookAt, statusSince, writtenAt || 0);
     if (now - since >= QUIET_MS) marks.push({ kind: 'quiet', since });
   }
@@ -110,5 +138,5 @@ export function healthMarks(state, { status, statusSince = 0, now, writtenAt = n
 
 /** Whether `quiet` could apply without a transcript look: the agent's own hooks have been silent long enough. */
 export function maybeQuiet(state, { status, statusSince = 0, now }) {
-  return status === 'working' && state.open.size === 0 && now - Math.max(state.lastHookAt, statusSince) >= QUIET_MS;
+  return status === 'working' && state.open.size === 0 && !waitingOnHelpers(state) && now - Math.max(state.lastHookAt, statusSince) >= QUIET_MS;
 }

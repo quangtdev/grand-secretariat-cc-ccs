@@ -45,6 +45,16 @@ export class AgentHealthMonitor {
     return this.#end(agent, this.now());
   }
 
+  /** The server is stopping: every open spell is written down now. Returns [{ id, entries }] for the agents that had one. */
+  flushAll() {
+    const out = [];
+    for (const id of this.agents.keys()) {
+      const entries = this.flush(id);
+      if (entries.length) out.push({ id, entries });
+    }
+    return out;
+  }
+
   /** Recompute every agent's marks; one transcript look only for agents that may be quiet. */
   async sweep() {
     if (this.sweeping) return;
@@ -84,6 +94,7 @@ export class AgentHealthMonitor {
   /** A spell opens when the agent works and closes when it stops (done, asking, idle); its result waits for that. */
   #rollup(agent, event, { before, after, countsBefore, now }) {
     if (after === 'working' && !agent.spell) agent.spell = startSpell(countsBefore, now);
+    if (event?.hook_event_name === 'UserPromptSubmit' && !event.agent_id) agent.result = undefined; // a held result belongs to the turn before
     const result = resultFromHook(event);
     if (result) agent.result = result;
     if (agent.spell && before === 'working' && after !== 'working') return this.#end(agent, now);

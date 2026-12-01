@@ -87,9 +87,46 @@ test('a backtick in a file name cannot close the code span', () => {
 test('free text cannot start a heading, list or tag, and is cut to length', () => {
   assert.equal(plainText('# Title'), '\\# Title');
   assert.equal(plainText('- item'), '\\- item');
-  assert.equal(plainText('<b>hi</b>'), '\\<b>hi\\</b>');
+  assert.equal(plainText('<b>hi</b>'), '\\<b\\>hi\\</b\\>');
   assert.equal(plainText('a'.repeat(500)).length, 280);
   assert.equal(plainText(undefined), '');
+});
+
+test('hostile free text cannot render a link, image, mention, code span, strike, table cell or tag', () => {
+  const cases = {
+    image: ['![x](https://evil.example/p)', '!\\[x\\]\\(https\\://evil.example/p\\)'],
+    link: ['[docs](javascript:alert(1))', '\\[docs\\]\\(javascript:alert\\(1\\)\\)'],
+    backtick: ['run `rm -rf', 'run \\`rm -rf'],
+    mention: ['ping @everyone', 'ping \\@everyone'],
+    emphasis: ['a_b_c *x* **y**', 'a\\_b\\_c \\*x\\* \\*\\*y\\*\\*'],
+    strike: ['~~gone~~', '\\~\\~gone\\~\\~'],
+    table: ['a | b', 'a \\| b'],
+    autolink: ['see https://evil.example and www.evil.example', 'see https\\://evil.example and www\\.evil.example'],
+    email: ['mail me@evil.example', 'mail me\\@evil.example'],
+    quote: ['> quoted', '\\> quoted'],
+    ordered: ['1. first', '1\\. first'],
+    backslash: ['a\\[b', 'a\\\\\\[b'],
+  };
+  for (const [name, [input, expected]] of Object.entries(cases)) assert.equal(plainText(input), expected, name);
+  const text = scribeRecap({ ...full(), commits: [{ t: T0, msg: '![x](https://evil.example/p)' }], last: { t: T1, kind: 'result', text: '[a](javascript:1) `' }, ticket: '@all' }, 'd');
+  assert.ok(!/(?<!\\)\]\(/.test(text), 'no unescaped link syntax');
+  assert.ok(!/(?<!\\)@/.test(text), 'no unescaped mention');
+});
+
+test('home directories of every platform become ~ (the repository path too)', () => {
+  const home = {
+    '/home/x/proj/a.js': '~/proj/a.js',
+    '/Users/x/proj/a.js': '~/proj/a.js',
+    '/root/proj/a.js': '~/proj/a.js',
+    'C:\\Users\\x\\proj\\a.js': '~\\proj\\a.js',
+    'c:/users/x/proj': '~/proj',
+    '/mnt/c/Users/x/proj/a.js': '~/proj/a.js',
+    'cd /root && ls': 'cd ~ && ls',
+  };
+  for (const [input, expected] of Object.entries(home)) assert.equal(scrubHome(input), expected, input);
+  assert.equal(scrubHome('/rootfs/x'), '/rootfs/x');
+  assert.equal(plainText('open /home/al_ice/my_app'), 'open ~/my\\_app'); // "~" itself stays readable
+  for (const leak of ['alice', 'carol']) assert.ok(!plainText('/mnt/c/Users/alice/x C:\\Users\\carol\\y').includes(leak));
 });
 
 test('dayRecap: heading, blocks, totals; empty day', () => {

@@ -24,6 +24,13 @@ test('healthMarks words every kind in feed order with own icons', () => {
   assert.equal(marks[3].detail, '4 tool calls failed in this conversation.');
 });
 
+test('a mark with a missing or odd number, or an inherited kind name, renders nothing', () => {
+  const bad = [{ kind: 'quiet' }, { kind: 'longStep', since: 'x' }, { kind: 'repeat', count: NaN }, { kind: 'failures', count: Infinity },
+    { kind: 'toString', count: 3 }, { kind: '__proto__', count: 3 }, { kind: 'constructor', since: 1 }];
+  assert.deepEqual(healthMarks({ health: { marks: bad } }, words, NOW), []);
+  assert.equal(healthMarks({ health: { marks: [...bad, { kind: 'failures', count: 3 }] } }, words, NOW).length, 1);
+});
+
 test('missing, null, malformed or unknown health gives no marks', () => {
   for (const session of [{}, { health: null }, { health: { marks: 'x' } }, { health: { marks: [null, { kind: 'bogus' }] } }, null]) {
     assert.deepEqual(healthMarks(session, words, NOW), []);

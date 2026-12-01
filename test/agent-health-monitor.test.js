@@ -99,3 +99,22 @@ test('a spell with nothing in it writes nothing; flush writes an open spell once
   assert.equal(monitor.flush('s')[0].tools, 1);
   assert.deepEqual(monitor.flush('s'), []);
 });
+
+test('flushAll writes every agent\'s open spell once; a held result does not leak into the next turn', () => {
+  const clock = { t: 1000 };
+  const sessions = new Map([['a', { id: 'a', status: 'idle' }], ['b', { id: 'b', status: 'idle' }]]);
+  const monitor = new AgentHealthMonitor({ sessions, annotate() {} }, { now: () => clock.t });
+  const send = (id, event, status) => { const before = sessions.get(id).status; sessions.get(id).status = status; clock.t += 1000; return monitor.onHook(id, event, before, status); };
+  send('a', { hook_event_name: 'UserPromptSubmit' }, 'working');
+  send('a', tool('x'), 'working');
+  send('b', { hook_event_name: 'UserPromptSubmit' }, 'working'); // nothing in it
+  const out = monitor.flushAll();
+  assert.deepEqual(out.map((o) => [o.id, o.entries[0].tools]), [['a', 1]]);
+  assert.deepEqual(monitor.flushAll(), []);
+  // a result held while soldiers keep the turn open is dropped by the next order
+  send('a', { hook_event_name: 'UserPromptSubmit' }, 'working');
+  send('a', { hook_event_name: 'Stop', last_assistant_message: 'old answer' }, 'working');
+  send('a', { hook_event_name: 'UserPromptSubmit' }, 'working');
+  send('a', tool('y'), 'working');
+  assert.equal(send('a', { hook_event_name: 'Stop' }, 'done')[0].result, undefined);
+});

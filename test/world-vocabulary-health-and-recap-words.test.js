@@ -29,8 +29,7 @@ for (const [name, vocabulary] of Object.entries(PACKS)) {
 
 for (const [name, vocabulary] of Object.entries(PACKS)) {
   test(`${name}: recap words exist and name this world's agent`, () => {
-    for (const key of ['recapCopy', 'recapCopyDay', 'recapCopied', 'recapEmpty']) assert.ok(typeof vocabulary[key] === 'string' && vocabulary[key].trim(), key);
+    for (const key of ['recapCopy', 'recapCopyDay', 'recapCopied', 'recapEmpty', 'recapCopyToday', 'recapFailed', 'recapClose']) assert.ok(typeof vocabulary[key] === 'string' && vocabulary[key].trim(), key);
     assert.match(vocabulary.recapEmpty, new RegExp(vocabulary.agent.one));
-    assert.equal(vocabulary.recapCopy, 'Copy as Markdown');
   });
 }

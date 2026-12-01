@@ -73,12 +73,29 @@ export class CourtAnnalsPanel {
     if (!text) return;
     const result = await copyText(text, { title: words.recapCopy, returnTo: button });
     if (result !== 'copied' || !button.isConnected) return;
-    const status = this.dock.querySelector('#annals-copied');
+    this.#flashCopied(button);
+  }
+
+  /** "Copied" on the button and the status line for two seconds; a new copy replaces the last one at once. */
+  #flashCopied(button) {
+    clearTimeout(this.copyTimer);
+    this.#restoreCopied();
     const span = button.querySelector('span');
-    const before = span ? span.textContent : button.title;
     if (span) span.textContent = words.recapCopied; else button.title = words.recapCopied;
-    status.textContent = words.recapCopied;
-    setTimeout(() => { if (span) span.textContent = before; else button.title = before; status.textContent = ''; }, 2000);
+    this.dock.querySelector('#annals-copied').textContent = words.recapCopied;
+    this.copiedButton = button;
+    this.copyTimer = setTimeout(() => this.#restoreCopied(), 2000);
+  }
+
+  #restoreCopied() {
+    const button = this.copiedButton;
+    this.copiedButton = null;
+    if (button?.isConnected) {
+      const span = button.querySelector('span');
+      if (span) span.textContent = words.recapCopy; else button.title = words.recapCopyDay;
+    }
+    const status = this.dock.querySelector('#annals-copied');
+    if (status) status.textContent = '';
   }
 
   async #show(day) {
