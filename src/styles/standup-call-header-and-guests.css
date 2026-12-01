@@ -59,10 +59,3 @@
 .call-guest-role { flex: none; padding: 0 0.4375rem; background: var(--call-tile-dim); color: var(--call-dim); }
 .call-guest-task { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .call-guests-more { padding: 0 0.75rem; color: var(--call-dim); font-size: 0.75rem; }
-
-/* A narrow stage: the header keeps its mark, the pill and the clock. */
-@container stage (max-width: 40rem) {
-  .call-header { gap: 0.5rem; padding-inline: 1rem; }
-  .call-app, .call-updates { display: none; }
-  .call-grid { padding-inline: 1rem; }
-}

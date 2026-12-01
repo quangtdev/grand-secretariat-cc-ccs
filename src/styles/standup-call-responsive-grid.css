@@ -1,0 +1,34 @@
+/*
+ * The call grid on a narrow stage (world "standup-call", imported by standup-call-board.css).
+ * Container queries on the STAGE's width, so they follow what the grid really has: window size,
+ * rail open or closed, a docked panel. Every rule is scoped to `[data-call-view="grid"]` (the
+ * view the layout observer sets while nothing is shared): in the shared-screen views the stage is
+ * the filmstrip, which has its own rules (standup-call-shared-screen.css) and must not see these.
+ * Hidden things use `display: none`, so they leave the tab order and the accessibility tree too.
+ * Breakpoints: 900px, 640px (56.25rem, 40rem) = standupCall.gridCompactBelow / headerSlimBelow in
+ * src/ui/layout-breakpoints.js (test/layout-breakpoints-parity.test.js keeps them equal).
+ */
+
+/* Compact: two columns, fewer chips. No You tile (the pill, Alt+W and the tiles reach the same
+ * places) and, while the rail is on screen with its own Summon button, no Invite tile either. */
+@container stage (width < 56.25rem) {
+  [data-call-view="grid"] .call-grid {
+    --call-gap: 1rem; /* wider than the 8px a ring reaches out, so neighbours' rings never touch */
+    grid-template-columns: repeat(auto-fit, minmax(max(10rem, calc((100% - var(--call-gap)) / 2)), 1fr));
+    gap: 1rem var(--call-gap);
+    padding: 1rem 1rem 2.5rem;
+  }
+  [data-call-view="grid"] :is(.call-activity, .call-role, .call-ink, .call-guests, .call-seat-you) { display: none; }
+  [data-call-view="grid"]:not(.is-rail-collapsed) .call-seat-invite { display: none; }
+  /* Guests become a count on their lead's tile ("+N"). */
+  [data-call-view="grid"] .call-guest-count:not([hidden]) { display: inline-flex; flex: none; gap: 0.1875rem; padding-inline: 0.375rem 0.4375rem; color: var(--call-soft); font-variant-numeric: tabular-nums; }
+  [data-call-view="grid"] .call-guest-count .icon { width: 12px; height: 12px; }
+}
+
+/* Slim header: the pill and the clock only. The rail-collapsed left padding (room for the stage's
+ * "show roster" button) stays. */
+@container stage (width < 40rem) {
+  [data-call-view="grid"] .call-header { gap: 0.5rem; padding-right: 1rem; }
+  [data-call-view="grid"]:not(.is-rail-collapsed) .call-header { padding-left: 1rem; }
+  [data-call-view="grid"] :is(.call-mark, .call-app, .call-updates, .call-count) { display: none; }
+}
