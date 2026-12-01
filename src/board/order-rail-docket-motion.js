@@ -24,6 +24,16 @@ function placeIn(layer, rect) {
 }
 
 /**
+ * Whether a station change is worth flying: both ends must show inside `view` (the board's box,
+ * viewport coordinates). On a stacked board the stations can be a screen apart, and a stand-in
+ * flying from or to somewhere unseen is only noise; those moves crossfade at the destination.
+ */
+export function flightVisible(from, to, view) {
+  const shows = (rect) => rect.right > view.left && rect.left < view.right && rect.bottom > view.top && rect.top < view.bottom;
+  return shows(from) && shows(to);
+}
+
+/**
  * Plays the move from `from` to where the docket stands now (Last, Invert, Play).
  * A move to another station is flown by a stand-in drawn over the whole board (`layer`): the
  * station lists scroll, so they clip anything outside their own column.
@@ -38,12 +48,17 @@ export function glide(docket, from, changedStation, calm, layer) {
   // Scripted moves only: the CSS petition call must keep running (a cancelled CSS animation stays dead).
   docket.getAnimations().filter((animation) => !(animation instanceof CSSAnimation)).forEach((animation) => animation.cancel());
   docket.dispatchEvent(new Event('order-rail:cancel-flight'));
+  const crossfade = () => docket.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
   if (still()) {
-    docket.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+    crossfade();
     return;
   }
   if (!changedStation) {
     docket.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 300, easing: EASE_OUT });
+    return;
+  }
+  if (!flightVisible(from, to, layer.getBoundingClientRect())) {
+    crossfade();
     return;
   }
   const flyer = docket.cloneNode(true);
