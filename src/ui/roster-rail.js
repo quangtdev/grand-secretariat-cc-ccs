@@ -2,6 +2,8 @@
 import { words, counted } from '../worlds/world-vocabulary.js';
 import { activityText } from './activity-text.js';
 import { inkText, inkDetail } from './ink-level-text.js';
+import { compactMarks, marksTitle } from './health-mark-text.js';
+import { marksInlineHtml } from './health-marks-inline-html.js';
 import { ICONS, escapeHtml, formatElapsed, statusOf, waitingFirst, waitsAtThrone } from '../status-vocabulary.js';
 
 export class RosterRail {
@@ -84,13 +86,15 @@ export class RosterRail {
       if (s.deferred) meta = `${escapeHtml(words.deferredNote)} · ${meta}`; // sent back to its desk, still waiting
       const ink = inkText(s.ink, words);
       if (ink) meta += ` · ${escapeHtml(ink)}`;
-      const hint = [s.order && `Order: ${s.order}`, step, s.repo, inkDetail(s.ink, words)].filter(Boolean).join('\n');
+      const marks = compactMarks(s, words); // only while it works: a raised hand or a report stays the only signal
+      const hint = [s.order && `Order: ${s.order}`, step, s.repo, inkDetail(s.ink, words), marksTitle(marks)].filter(Boolean).join('\n');
       return `<li><button type="button" class="roster-row" data-id="${s.id}" data-status="${s.status}"${current} title="${escapeHtml(hint)}">
         <span class="roster-icon">${ICONS[status.icon]}</span>
         <span class="roster-ticket">${escapeHtml(s.ticket)}</span>
         <span class="roster-time">${formatElapsed(s.statusSince)}</span>
         ${step ? `<span class="roster-step">${escapeHtml(step)}</span>` : ''}
         <span class="roster-meta">${meta}</span>
+        ${marks.length ? `<span class="health-marks">${marksInlineHtml(marks)}</span>` : ''}
       </button></li>`;
     }).join('');
     return `<h2 class="roster-heading">${title} <span class="roster-count">${sessions.length}</span></h2><ul class="roster-list">${rows}</ul>`;

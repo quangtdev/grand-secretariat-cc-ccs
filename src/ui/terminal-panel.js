@@ -8,6 +8,7 @@ import { words } from '../worlds/world-vocabulary.js';
 import { ICONS, escapeHtml, tailOfPath } from '../status-vocabulary.js';
 import { dockModeToggleHtml } from './dock-popup-or-docked-presentation.js';
 import { DockActivityStrip } from './dock-activity-strip.js';
+import { DockHealthMarks } from './dock-health-marks.js';
 import { DockAgentTabs } from './dock-agent-tabs.js';
 import { enableTerminalTouchScroll } from './terminal-touch-scroll.js';
 import { canDefer } from './deferred-petitions.js';
@@ -48,7 +49,7 @@ export class TerminalPanel {
     this.onClose = onClose;
     this.onSwitch = onSwitch;
     this.sessions = [];
-    setInterval(() => this.strip?.update(this.session), 30_000); // keeps the elapsed time fresh
+    setInterval(() => { this.strip?.update(this.session); this.health?.update(this.session); }, 30_000); // keeps the elapsed times fresh
     this.onTyping = onTyping;
     this.onOrder = onOrder;
     this.onDefer = onDefer;
@@ -73,6 +74,7 @@ export class TerminalPanel {
             </button>
           </h2>
           <p class="dock-meta" id="dock-meta"></p>
+          <div class="dock-health" id="dock-health" hidden></div>
         </div>
         <button type="button" class="button button-quiet" id="dock-defer" hidden></button>
         <button type="button" class="button button-quiet" id="dock-dismiss">${ICONS.leave}<span>${words.dismiss}</span></button>
@@ -91,6 +93,7 @@ export class TerminalPanel {
     this.#wireRename(this.dock.querySelector('#dock-rename'));
     this.tabs = new DockAgentTabs(this.dock.querySelector('#dock-tabs'), { onOpen: this.onSwitch });
     this.strip = new DockActivityStrip(this.dock.querySelector('#dock-activity'));
+    this.health = new DockHealthMarks(this.dock.querySelector('#dock-health'));
     this.refresh(session, sessions);
 
     // Both weights: the WebGL renderer caches glyphs as it first draws them.
@@ -258,6 +261,7 @@ export class TerminalPanel {
     this.sessions = sessions;
     this.tabs?.update(sessions, session.id);
     this.strip?.update(session);
+    this.health?.update(session);
     this.dock.querySelector('#dock-ticket').textContent = session.ticket;
     // The profile is absent when agents run with plain `claude` (no ccs launcher).
     const meta = this.dock.querySelector('#dock-meta');
@@ -284,7 +288,7 @@ export class TerminalPanel {
       (canvas.getContext('webgl2') || canvas.getContext('webgl'))?.getExtension('WEBGL_lose_context')?.loseContext();
     }
     this.term?.dispose();
-    this.term = this.socket = this.resizeObserver = this.stopTouchScroll = this.session = this.tabs = this.strip = null;
+    this.term = this.socket = this.resizeObserver = this.stopTouchScroll = this.session = this.tabs = this.strip = this.health = null;
     this.typed = 0;
     this.openCount++;
   }

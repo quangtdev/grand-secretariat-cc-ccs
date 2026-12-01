@@ -63,6 +63,10 @@ export const spaceStationVocabulary = {
   inkWord: 'fuel', // "~62% fuel" in the rail and dock: context used by a scribe
   inkLowWord: 'fuel spent', // from 85%: the wording changes, never the colour
   inkLabel: 'Fuel', // lead of the tooltip with absolute tokens
+  markLongStep: 'long burn', // health marks: short labels of possible trouble (ui/health-mark-text.js), never status words
+  markQuiet: 'no telemetry',
+  markRepeat: 'orbit loop',
+  markFailures: 'faults',
   annalsTitle: "Mission log", // panel name, rail book button and tooltip
   annalsTip: "Mission log: what every crew member did, day by day",
   annalsLead: "What every crew member was tasked with, changed and committed on this day, stood-down ones included.",

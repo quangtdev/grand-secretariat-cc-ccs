@@ -49,6 +49,7 @@ import { ICONS } from '../status-vocabulary.js';
  * @property {string} helpersTitle @property {string} helperFallback @property {(count: number) => string} helpersOut
  * @property {(task: string) => string} delegating  the step "sending a helper off with this task" (the server sends `activityKind: 'delegate'` + `activityTask`)
  * @property {string} inkWord @property {string} inkLowWord @property {string} inkLabel  context used: "~62% ink", "~91% ink low" (from 85%), tooltip lead "Ink ~128k of 200k used"
+ * @property {string} markLongStep @property {string} markQuiet @property {string} markRepeat @property {string} markFailures  short lowercase labels of the health marks (a step running long, no sign of work, the same call again, failed calls); never equal to a status label
  * @property {string} annalsTitle @property {string} annalsTip @property {string} annalsLead @property {string} annalsEmpty  the per-day chronicle panel
  * @property {string} saverOn @property {(busy: number) => string} restartWarn @property {string} restartNote
  */
@@ -58,7 +59,7 @@ const STATUS_NAMES = ['starting', 'idle', 'working', 'asking', 'done', 'exited']
 const VOCAB_TEXT = ['appName', 'helperIcon', 'railLabel', 'stageLabel', 'hintFlat', 'hintOrbit', 'railHide', 'railShow', 'tallyEmpty',
   'groupWaiting', 'groupWorking', 'rosterEmpty', 'summonAction', 'summonLead', 'summonSubmit', 'summonBusy', 'ticketHint',
   'historyTitle', 'historyLead', 'historyEmpty', 'historyLeft', 'recall', 'recalling', 'tabsLabel', 'shortcutHint', 'renameTitle',
-  'renameLabel', 'sessionEnded', 'dismiss', 'dismissConfirm', 'deferAction', 'recallToRuler', 'deferredNote', 'helpersTitle', 'helperFallback', 'inkWord', 'inkLowWord', 'inkLabel', 'annalsTitle', 'annalsTip', 'annalsLead', 'annalsEmpty', 'saverOn', 'restartNote'];
+  'renameLabel', 'sessionEnded', 'dismiss', 'dismissConfirm', 'deferAction', 'recallToRuler', 'deferredNote', 'helpersTitle', 'helperFallback', 'inkWord', 'inkLowWord', 'inkLabel', 'markLongStep', 'markQuiet', 'markRepeat', 'markFailures', 'annalsTitle', 'annalsTip', 'annalsLead', 'annalsEmpty', 'saverOn', 'restartNote'];
 const VOCAB_FUNCTIONS = ['tally', 'summonFailed', 'helpersOut', 'restartWarn', 'delegating'];
 
 /** Adds to `need` (the caller's problem collector) one entry per missing audio or vocabulary member. */

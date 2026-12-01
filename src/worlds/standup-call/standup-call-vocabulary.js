@@ -63,6 +63,10 @@ export const standupCallVocabulary = {
   inkWord: 'context', // "~62% context": context used by a teammate
   inkLowWord: 'context full', // from 85%: the wording changes, never the colour
   inkLabel: 'Context', // lead of the tooltip with absolute tokens
+  markLongStep: 'long step', // health marks: short labels of possible trouble (ui/health-mark-text.js), never status words
+  markQuiet: 'frozen?',
+  markRepeat: 'on repeat',
+  markFailures: 'failed',
   annalsTitle: 'Meeting notes',
   annalsTip: 'Meeting notes: what every teammate did, day by day',
   annalsLead: 'What every teammate was asked, changed and committed on this day, those who left included.',

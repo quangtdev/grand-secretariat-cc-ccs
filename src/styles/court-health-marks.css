@@ -1,0 +1,61 @@
+/*
+ * Health marks (ui/health-mark-text.js): hints that an agent MAY be in trouble (a step running long,
+ * no sign of work, the same call again, failed calls). They are secondary on purpose: the text colour
+ * of their ground (never glaze, jade or danger), no fill, no motion, their own icons, and a word or a
+ * tip that says what they mean. No width queries here: marks wrap with the lines they sit on, and touch
+ * sizing keys on the pointer only (the width registry is src/ui/layout-breakpoints.js).
+ */
+
+/* Read by screen readers, not shown (rail row, call tile). */
+.health-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.health-item { display: inline-flex; align-items: center; gap: 0.25rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.health-item .icon { flex: none; width: 12px; height: 12px; }
+
+/* Rail row: a quiet line under the meta line, in the meta's own colour. */
+.health-marks { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 0 0.625rem; font-size: 0.75rem; color: var(--bone-dim); }
+
+/* Dock header: small outlined buttons under the meta line, each with a tip. */
+.dock-health { position: relative; display: flex; flex-wrap: wrap; gap: 0.25rem 0.375rem; margin-top: 0.25rem; }
+.health-mark {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 0.25rem;
+  padding: 0.0625rem 0.5rem 0.0625rem 0.375rem;
+  border: 1px solid var(--ink-line); border-radius: 999px; background: transparent;
+  font: inherit; font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--ink-dim);
+  cursor: pointer;
+}
+.health-mark .icon { flex: none; width: 12px; height: 12px; }
+.health-mark:hover, .health-mark:focus-visible { border-color: var(--ink-edge); color: var(--bone); }
+.health-item { position: relative; }
+.health-tip {
+  display: none;
+  position: absolute; z-index: 5; top: calc(100% + 0.375rem); left: 0;
+  width: max-content; max-width: min(20rem, 80vw);
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--ink-edge); border-radius: 0.375rem; background: var(--ink-raise);
+  box-shadow: 0 6px 16px oklch(0.1 0.01 40 / 0.45);
+  font-size: 0.75rem; line-height: 1.4; font-weight: 400; color: var(--bone); white-space: normal; text-wrap: pretty; overflow-wrap: anywhere;
+}
+.health-item:hover .health-tip, .health-mark:focus-visible + .health-tip, .health-tip.is-open { display: block; }
+.dock-health[data-hushed] .health-tip:not(.is-open) { display: none; }
+
+/* Call tile: a pill in the picture's top-right corner (the name row has no room to spare), at most two marks,
+ * icon and value; the sentences are in the tile's tooltip. The compact grid drops the values and the list row
+ * puts the pill at the end of the status line (standup-call-responsive-grid.css); the filmstrip keeps the
+ * icons, drops the numbers and steps aside for the presenting chip. */
+.call-picture > .call-health { position: absolute; top: 0.5rem; right: 0.5rem; gap: 0.5rem; padding: 0.25rem 0.5rem; background: var(--call-pill); color: var(--call-soft); }
+.call-health .health-item { gap: 0.1875rem; }
+/* The status chip gives way (its label ellipsises) instead of running under the pill. */
+.call-tile:has(.call-health:not([hidden])) .call-status { max-width: calc(100% - 7rem); }
+[data-call-view^="film"] .call-picture > .call-health { top: 0.375rem; right: 0.375rem; padding: 0.25rem; }
+[data-call-view^="film"] .call-tile.is-presenting .call-picture > .call-health { right: 2.25rem; }
+[data-call-view^="film"] .call-health .health-value { display: none; }
+
+/* Order docket: a line under the step, label and value. */
+.docket-health { display: flex; flex-wrap: wrap; gap: 0 0.75rem; margin-top: 0.25rem; color: var(--paper-dim); font-size: 0.75rem; }
+.docket-health .health-item { white-space: normal; }
+
+/* A finger: the mark's hit box reaches 44px without growing the header. */
+@media (pointer: coarse) {
+  .health-mark::after { content: ''; position: absolute; inset: calc((100% - 2.8rem) / 2) -0.1875rem; }
+}

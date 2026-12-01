@@ -5,6 +5,8 @@
 import { words, counted } from '../worlds/world-vocabulary.js';
 import { stepLine } from '../ui/activity-text.js';
 import { inkDetail, inkText } from '../ui/ink-level-text.js';
+import { compactMarks, marksSpoken, marksTitle } from '../ui/health-mark-text.js';
+import { setMarksInline } from '../ui/health-marks-inline-html.js';
 import { ICONS, formatElapsed, statusOf } from '../status-vocabulary.js';
 import { appearanceOf } from './standup-call-seeded-appearance.js';
 import { characterElement } from './standup-call-character-svg.js';
@@ -28,6 +30,7 @@ export function createTile(session) {
     <span class="call-picture">
       <span class="call-chip call-status"><span class="call-status-icon"></span><span class="call-status-label"></span><span class="call-status-time"></span></span>
       <span class="call-chip call-presenting" hidden>${ICONS.console}</span>
+      <span class="call-chip call-health" hidden></span>
     </span>
     <span class="call-caption">
       <span class="call-name-row"><span class="call-chip call-name"></span><span class="call-chip call-role"></span><span class="call-chip call-guest-count" hidden>${ICONS.guest}<span class="call-guest-number"></span></span><span class="call-chip call-ink"></span></span>
@@ -62,7 +65,9 @@ export function patchTile(tile, session, boardWords) {
   part(tile, 'status').title = statusWords; // the filmstrip shows the icon alone
   setText(part(tile, 'status-time'), formatElapsed(session.statusSince));
   setText(part(tile, 'name'), session.ticket ?? '');
-  const label = `${session.ticket ?? ''}, ${statusWords}`; // what the chip says, "Hand lowered" included
+  const marks = compactMarks(session, words); // only while it works: a raised hand or a report stays the only signal
+  setMarksInline(part(tile, 'health'), marks.slice(0, 2)); // two fit beside the status chip; the title and aria-label carry them all
+  const label = [session.ticket ?? '', statusWords, marksSpoken(marks)].filter(Boolean).join(', '); // what the chips say, "Hand lowered" included
   if (tile.getAttribute('aria-label') !== label) tile.setAttribute('aria-label', label);
 
   const role = part(tile, 'role');
@@ -84,6 +89,6 @@ export function patchTile(tile, session, boardWords) {
   ink.hidden = !inkLine;
   setText(ink, inkLine);
 
-  const hint = [[session.repoName, session.profile].filter(Boolean).join(' · '), stepLine(session), inkDetail(session.ink, words)].filter(Boolean).join('\n');
+  const hint = [[session.repoName, session.profile].filter(Boolean).join(' · '), stepLine(session), inkDetail(session.ink, words), marksTitle(marks)].filter(Boolean).join('\n');
   if (tile.title !== hint) tile.title = hint;
 }

@@ -28,3 +28,9 @@ test('inkDetail gives absolute numbers and session totals', () => {
   assert.equal(inkDetail(null, words), '');
   assert.match(inkDetail({ used: 5, limit: 200000, pct: 0 }, words), /0 tokens read, 0 written/);
 });
+
+test('inkDetail says when the window size is assumed or set, and nothing when seen', () => {
+  assert.match(inkDetail(ink(64, { basis: 'assumed' }), words), /of 200k used \(window size assumed\)\. This session/);
+  assert.match(inkDetail(ink(64, { basis: 'set' }), words), /of 200k used \(set by you\)\. This session/);
+  assert.equal(inkDetail(ink(64, { basis: 'seen' }), words), inkDetail(ink(64), words));
+});

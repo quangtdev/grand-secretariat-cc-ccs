@@ -63,6 +63,10 @@ export const zooVocabulary = {
   inkWord: 'appetite', // "~62% appetite" in the rail and dock: context used by a scribe
   inkLowWord: 'appetite full', // from 85%: the wording changes, never the colour
   inkLabel: 'Appetite', // lead of the tooltip with absolute tokens
+  markLongStep: 'long chew', // health marks: short labels of possible trouble (ui/health-mark-text.js), never status words
+  markQuiet: 'dozing?',
+  markRepeat: 'pacing',
+  markFailures: 'stumbles',
   annalsTitle: "Keeper's diary", // panel name, rail book button and tooltip
   annalsTip: "Keeper's diary: what every animal did, day by day",
   annalsLead: "What every animal was asked, changed and committed on this day, released ones included.",

@@ -21,10 +21,12 @@ export function inkText(ink, words) {
   return `~${pct}% ${pct >= LOW_AT ? words.inkLowWord : words.inkWord}`;
 }
 
-/** Tooltip: "Ink ~128k of 200k used. This session: 1.4M tokens read, 38k written." */
+const BASIS_NOTE = { assumed: ' (window size assumed)', set: ' (set by you)' }; // `seen` needs no note
+
+/** Tooltip: "Ink ~128k of 200k used (window size assumed). This session: 1.4M tokens read, 38k written." */
 export function inkDetail(ink, words) {
   if (!ink) return '';
   const totals = ink.totals || {};
   const read = (totals.input || 0) + (totals.cacheRead || 0) + (totals.cacheWrite || 0);
-  return `${words.inkLabel} ~${formatTokens(ink.used)} of ${formatTokens(ink.limit)} used. This session: ${formatTokens(read)} tokens read, ${formatTokens(totals.output)} written.`;
+  return `${words.inkLabel} ~${formatTokens(ink.used)} of ${formatTokens(ink.limit)} used${BASIS_NOTE[ink.basis] || ''}. This session: ${formatTokens(read)} tokens read, ${formatTokens(totals.output)} written.`;
 }

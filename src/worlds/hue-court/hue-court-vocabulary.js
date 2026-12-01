@@ -69,6 +69,10 @@ export const hueCourtVocabulary = {
   inkWord: 'ink', // "~62% ink" in the rail and dock: context used by a scribe
   inkLowWord: 'ink low', // from 85%: the wording changes, never the colour
   inkLabel: 'Ink', // lead of the tooltip with absolute tokens
+  markLongStep: 'long step', // health marks: short labels of possible trouble (ui/health-mark-text.js), never status words
+  markQuiet: 'silent',
+  markRepeat: 'same step again',
+  markFailures: 'failed',
   annalsTitle: "Annals", // panel name, rail book button and tooltip
   annalsTip: "Annals: the court's chronicle, day by day",
   annalsLead: "What every scribe was ordered, wrote and committed on this day, dismissed ones included.",
