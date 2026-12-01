@@ -1,8 +1,11 @@
 // Shell layout controls: hide/show the left rail, and drag the dock's left edge to resize it.
 // Both choices are remembered per browser (localStorage, best effort).
+import { BREAKPOINTS } from './layout-breakpoints.js';
 import { words } from '../worlds/world-vocabulary.js';
 import { ICONS } from '../status-vocabulary.js';
 
+// Rail choice is tri-state: '1' hidden, '0' shown, absent = never chose (narrow windows start hidden).
+// Builds that only know '1' read '0' as shown, so old and new stay compatible.
 const RAIL_KEY = 'grand-secretariat.rail-collapsed';
 const DOCK_KEY = 'grand-secretariat.dock-width';
 const DOCK_MIN_PX = 360; // the terminal stays usable
@@ -27,16 +30,17 @@ export function attachShellLayoutControls({ shell, rail, collapseButton, expandB
   expandButton.title = words.railShow;
   expandButton.setAttribute('aria-label', words.railShow);
 
-  const setRailCollapsed = (collapsed, { focus = false } = {}) => {
+  // `persist`: only the user's own click is remembered; the narrow-window default never is.
+  const setRailCollapsed = (collapsed, { focus = false, persist = false } = {}) => {
     shell.classList.toggle('is-rail-collapsed', collapsed);
     rail.hidden = collapsed;
     expandButton.hidden = !collapsed;
-    save(RAIL_KEY, collapsed ? '1' : null);
+    if (persist) save(RAIL_KEY, collapsed ? '1' : '0');
     if (focus) (collapsed ? expandButton : collapseButton).focus();
     clampDock(); // the stage just gained or lost the rail's width
   };
-  collapseButton.addEventListener('click', () => setRailCollapsed(true, { focus: true }));
-  expandButton.addEventListener('click', () => setRailCollapsed(false, { focus: true }));
+  collapseButton.addEventListener('click', () => setRailCollapsed(true, { focus: true, persist: true }));
+  expandButton.addEventListener('click', () => setRailCollapsed(false, { focus: true, persist: true }));
 
   // --- Dock: drag (or arrow keys on) the separator; double-click returns to the default ----
   const maxDockWidth = () => {
@@ -91,6 +95,7 @@ export function attachShellLayoutControls({ shell, rail, collapseButton, expandB
   });
   window.addEventListener('resize', clampDock);
 
-  setRailCollapsed(load(RAIL_KEY) === '1');
+  const storedRail = load(RAIL_KEY);
+  setRailCollapsed(storedRail === null ? window.innerWidth <= BREAKPOINTS.shell.railCollapsedDefaultAtOrBelow : storedRail === '1');
   applyDockWidth(dockWidth);
 }

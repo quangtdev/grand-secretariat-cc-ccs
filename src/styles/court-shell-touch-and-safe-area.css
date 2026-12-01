@@ -1,0 +1,20 @@
+/* Touch sizing for the shared shell, in every world. Only under a coarse primary pointer (a finger):
+   a mouse or trackpad keeps today's sizes. Targets reach 44px (2.75rem); loads after court-dock.css
+   so these win at equal specificity. Safe-area padding and --app-height live with .shell / .dock. */
+
+@media (pointer: coarse) {
+  .button, .app-toggle, .app-action { min-height: 2.75rem; }
+  .button-icon, .sound-toggle { width: 2.75rem; min-height: 2.75rem; }
+  .sound-toggle { padding: 0; }
+  .rail-expand { width: 2.75rem; }
+
+  /* Dock: tabs, the rename button, the summon form's controls, folder list, history and annals rows. */
+  .dock-tab { min-height: 2.75rem; }
+  .dock-rename { min-height: 2.75rem; }
+  .segment span { display: flex; align-items: center; min-height: 2.75rem; }
+  .summon-form :is(select, input[type="text"]) { min-height: 2.75rem; }
+  .folder-list button { min-height: 2.75rem; }
+  .annals-scribe > summary { min-height: 2.75rem; }
+
+  .world-option { min-height: 2.75rem; align-content: center; }
+}

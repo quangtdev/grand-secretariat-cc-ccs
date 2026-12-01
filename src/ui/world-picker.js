@@ -70,11 +70,18 @@ export class WorldPicker {
     if (returnFocus) this.button.focus();
   }
 
-  /** Above the button, left edges aligned, kept inside the window. */
+  /** Above the button (below it when the strip at the top leaves no room), left edges aligned, kept inside the window. */
   #place() {
     const anchor = this.button.getBoundingClientRect();
     const { style } = this.popover;
     style.left = `${Math.max(8, Math.min(anchor.left, window.innerWidth - this.popover.offsetWidth - 8))}px`;
-    style.bottom = `${window.innerHeight - anchor.top + 6}px`;
+    if (anchor.top >= this.popover.offsetHeight + 14) {
+      style.bottom = `${window.innerHeight - anchor.top + 6}px`;
+      return;
+    }
+    const top = anchor.bottom + 6;
+    style.bottom = 'auto';
+    style.top = `${top}px`;
+    style.maxHeight = `${Math.max(120, window.innerHeight - top - 8)}px`; // taller than the room left: scroll inside
   }
 }
