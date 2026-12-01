@@ -86,6 +86,10 @@ export class TerminalPanel {
     const term = new Terminal({
       fontFamily: '"JetBrains Mono", ui-monospace, monospace', fontSize: 13, lineHeight: 1.2,
       theme: THEME, cursorBlink: true, scrollback: 5000, allowProposedApi: true,
+      // xterm turns Alt+click into a run of arrow keys "to move the cursor there". Alt is the
+      // dock's shortcut key, so it is often still down on a click, and one Left arrow on an
+      // empty prompt makes Claude Code move the session to the background and show its agents view.
+      altClickMovesCursor: false,
     });
     const fit = new FitAddon();
     term.loadAddon(fit);
