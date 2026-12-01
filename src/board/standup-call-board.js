@@ -60,6 +60,11 @@ export function createStandupCallBoard({ world, handlers }) {
   const callView = watchCallView({ shell, rail: shell.querySelector(':scope > .rail') }); // #shell[data-call-view]: grid | film-*, from the main area
   const shared = createSharedScreen({ shell, header, boardWords, tileOf: (id) => seats.get(id)?.tile, heirOf: (seat) => heir.find(seat) });
   const reveal = (seat) => seat?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: still() ? 'auto' : 'smooth' });
+  // The strip can take its size a frame after the share (the view follows the measured main area), and an
+  // instant scroll made before that lands nowhere: whenever the strip's box changes, bring the presenter back.
+  let presenterSeat = null;
+  const keepPresenterInView = new ResizeObserver(() => presenterSeat?.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+  keepPresenterInView.observe(grid);
 
   grid.addEventListener('click', (event) => {
     const tile = event.target.closest('.call-tile[data-id]');
@@ -151,8 +156,8 @@ export function createStandupCallBoard({ world, handlers }) {
       patchYouTile(youTile, sessions, Boolean(longestWaiting(sessions, selectedId)), boardWords);
     },
     hovered() {},
-    focus(id) { shared.share(id); callView.refresh(); reveal(seats.get(id)?.seat); },
-    release() { shared.stop(); callView.refresh(); },
+    focus(id) { shared.share(id); callView.refresh(); presenterSeat = seats.get(id)?.seat ?? null; reveal(presenterSeat); },
+    release() { presenterSeat = null; shared.stop(); callView.refresh(); },
     setPowerSaver(on) {
       board.classList.toggle('is-calm', on);
       header.setCalm(on);
