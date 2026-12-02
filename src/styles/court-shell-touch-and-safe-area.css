@@ -17,4 +17,7 @@
   .annals-scribe > summary { min-height: 2.75rem; }
 
   .world-option { min-height: 2.75rem; align-content: center; }
+
+  /* The terminal's key row exists for fingers only: a real keyboard has Tab, Esc and arrows. */
+  .terminal-keys { display: flex; }
 }

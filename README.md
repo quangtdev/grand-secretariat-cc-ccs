@@ -69,7 +69,7 @@ Agents start with plain `claude`. If the `ccs` account switcher is installed, it
 | `Alt+W` | Open the scribe that has waited on you longest |
 | `` Alt+` `` | Close the dock, or reopen the last scribe |
 
-In the 3D worlds, left drag pans, right drag or the wheel zooms, and middle drag turns the view. On a phone or tablet, drag in the terminal to scroll it.
+In the 3D worlds, left drag pans, right drag or the wheel zooms, and middle drag turns the view. On a phone or tablet, drag in the terminal to scroll it. A row of keys under the terminal gives what an on-screen keyboard lacks: Esc, Tab (accept a completion), Shift+Tab, the arrows (walk a suggestion list) and Ctrl+C.
 
 ## How it works
 
