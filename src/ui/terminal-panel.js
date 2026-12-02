@@ -12,6 +12,7 @@ import { DockHealthMarks } from './dock-health-marks.js';
 import { wireDockRecap } from './dock-recap-button.js';
 import { DockAgentTabs } from './dock-agent-tabs.js';
 import { enableTerminalTouchScroll } from './terminal-touch-scroll.js';
+import { terminalTouchKeyRowHtml, wireTerminalTouchKeyRow } from './terminal-touch-key-row.js';
 import { canDefer } from './deferred-petitions.js';
 
 const ORDER_WINDOW_MS = 8000; // Enter counts as an order only this soon after typing
@@ -85,6 +86,7 @@ export class TerminalPanel {
       </header>
       <div class="dock-activity" id="dock-activity"></div>
       <div class="terminal-host" id="terminal-host"></div>
+      ${terminalTouchKeyRowHtml()}
       <p class="dock-note" id="dock-note" role="status"></p>`;
     this.note = this.dock.querySelector('#dock-note');
     this.dock.querySelector('#dock-close').addEventListener('click', this.onClose);
@@ -144,6 +146,7 @@ export class TerminalPanel {
     this.resizeObserver = new ResizeObserver(() => { try { fit.fit(); } catch { /* host detached */ } });
     this.resizeObserver.observe(host);
     this.stopTouchScroll = enableTerminalTouchScroll(host, term); // phones: a finger drag scrolls
+    wireTerminalTouchKeyRow(this.dock.querySelector('#terminal-keys'), term); // phones: Tab, Esc, arrows
     this.term = term;
     this.socket = socket;
     term.focus();
